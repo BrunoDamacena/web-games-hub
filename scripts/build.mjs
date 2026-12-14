@@ -22,6 +22,11 @@ const pages = [
     title: 'Palavra · Central de Jogos',
     description: 'Adivinhe uma palavra de cinco letras em até seis tentativas e jogue quantas vezes quiser.',
   },
+  {
+    directory: 'games/fifteen-puzzle',
+    title: 'Jogo do 15 · Central de Jogos',
+    description: 'Deslize as peças até colocar os números em ordem na Central de Jogos.',
+  },
 ];
 
 async function renderSite(destination) {

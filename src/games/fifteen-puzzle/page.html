@@ -1,0 +1,28 @@
+    <section id="game" aria-labelledby="game-title">
+      <div class="intro">
+        <h1 id="game-title">Jogo do <em>15</em></h1>
+        <p>Deslize as peças até colocar os números em ordem.</p>
+      </div>
+      <div class="machine slide-machine">
+        <div class="machine-top">
+          <div class="moves"><strong id="moves">0</strong> <span id="move-label">JOGADAS</span></div>
+        </div>
+        <div class="playfield">
+          <div id="board" class="slide-board" role="group" aria-label="Tabuleiro de peças"></div>
+          <div id="win" class="win" hidden>
+            <strong id="result"></strong>
+            <button id="next" type="button">Nova partida</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <div class="controls" aria-label="Controles do jogo">
+          <button id="undo" type="button"><span aria-hidden="true">↶</span> Desfazer</button>
+          <button id="restart" type="button"><span aria-hidden="true">↻</span> Reiniciar</button>
+          <button id="new-game" type="button"><span aria-hidden="true">＋</span> Nova partida</button>
+        </div>
+      </div>
+      <aside class="instructions">
+        <span class="info" aria-hidden="true">i</span>
+        <p><strong>Como jogar</strong> Toque em uma peça na mesma linha ou coluna do espaço vazio para deslizá-la, junto com as peças no caminho. Você também pode usar as setas do teclado. Ordene os números de 1 a 15, da esquerda para a direita e de cima para baixo, deixando o espaço vazio no final.</p>
+      </aside>
+    </section>
