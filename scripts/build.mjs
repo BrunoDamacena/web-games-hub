@@ -37,6 +37,11 @@ const pages = [
     title: 'Gelo e Fogo · Central de Jogos',
     description: 'Equilibre fogo e gelo em cada linha e coluna, sem três iguais seguidos.',
   },
+  {
+    directory: 'games/tidy-room',
+    title: 'Quarto em Ordem · Central de Jogos',
+    description: 'Arrume um quarto bagunçado no seu ritmo na Central de Jogos.',
+  },
 ];
 
 async function renderSite(destination) {

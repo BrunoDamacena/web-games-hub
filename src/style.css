@@ -539,3 +539,36 @@ h1 em { color: var(--purple); font-style: normal; }
 }
 .garden-cell.hint-area::after, .element-cell.hint-area::after { border: 2px dashed #5b21d6; }
 .garden-cell.hinted::after, .element-cell.hinted::after { border: 4px solid #5b21d6; box-shadow: 0 0 0 2px white, inset 0 0 0 2px white; }
+
+.tidy-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; font-size: .75rem; font-weight: 800; color: var(--muted); }
+.tidy-progress li { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; }
+.tidy-progress li[aria-current="step"] { border-color: var(--focus); color: var(--text); background: var(--soft-surface); }
+.tidy-progress li.done::before { content: "✓ "; }
+.tidy-machine .level { padding-right: 11px; }
+.tidy-machine .level::after { content: none; }
+.tidy-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 6px; background: #ffe89a; color: #3d2f00; font-weight: 700; line-height: 1.4; }
+.tidy-field { display: flex; flex-direction: column; gap: 16px; padding: 14px 8px; }
+.tidy-floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; width: 100%; }
+.tidy-item, .tidy-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 12px; color: var(--text); font-weight: 700; line-height: 1.2; text-align: center; touch-action: manipulation; }
+.tidy-item { min-height: 92px; padding: 6px 2px; border: 2px solid transparent; background: transparent; font-size: .8rem; scroll-margin-block: 80px 260px; }
+.tidy-item svg { width: 44px; height: 44px; transform: rotate(var(--tilt)); }
+.tidy-item[aria-pressed="true"] { border-color: var(--focus); background: var(--tile); }
+.tidy-item.placed { visibility: hidden; }
+.tidy-item.invalid { animation: shake .25s; }
+.tidy-slots { position: sticky; bottom: 56px; z-index: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; width: 100%; padding-block: 8px; background: var(--board-surface); }
+.tidy-slot { grid-column: span var(--span); min-height: 56px; padding: 4px 2px; border: 2px dashed var(--tile-line); background: var(--tile); font-size: .72rem; overflow-wrap: anywhere; }
+.tidy-slot:hover, .tidy-slot.hinted { border-color: var(--focus); }
+.tidy-slot.hinted { border-style: solid; background: var(--control-hover); }
+.tidy-slot.marked::before { content: ""; width: 14px; height: 14px; border: 2px dashed currentColor; border-radius: 50%; }
+.tidy-slot small { color: var(--muted); }
+.tidy-stored { display: flex; flex-wrap: wrap; justify-content: center; }
+.tidy-stored svg { width: 24px; height: 24px; }
+.tidy-dust { position: absolute; z-index: 2; inset: 0; border-radius: inherit; background: radial-gradient(#8d7b6a99 1.5px, transparent 2px) 0 0 / 13px 13px, radial-gradient(#8d7b6a66 3px, transparent 4px) 7px 5px / 41px 37px, #b7a58f55; }
+.tidy-field .win { z-index: 2; }
+/* Feedback stays visible below the destinations while the items scroll. */
+.tidy-machine .status { position: sticky; bottom: 0; z-index: 3; height: 56px; margin: 0; padding-block: 6px; display: grid; place-items: center; background: var(--surface); line-height: 1.3; }
+.tidy-machine .controls { margin-top: 8px; }
+/* Short screens have no room to pin the destinations, only the feedback. */
+@media (max-height: 600px) { .tidy-slots { position: static; } }
+@media (prefers-reduced-motion: reduce) { .tidy-item.invalid { animation: none; } }
+.tidy-art svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
