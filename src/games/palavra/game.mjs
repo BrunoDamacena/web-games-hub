@@ -1,6 +1,7 @@
 import { maxAttempts, normalizeWord, pickAnswer, scoreGuess, updateLetterScores } from './rules.mjs';
 
 import { recordRound } from './progress.mjs';
+import { loadGame, saveGame } from '../../storage.mjs';
 const wordLength = 5;
 const latinLetter = /^\p{Script=Latin}$/u;
 const grid = document.querySelector('#word-grid');
@@ -234,12 +235,46 @@ try {
   ]);
   const dictionary = new Map(words.map(word => [normalizeWord(word), word]));
   let answer;
+  let guesses;
   let played;
   const letterScores = new Map();
+
+  function save() {
+    // Before the first round there is nothing to keep.
+    if (!answer) return;
+    const draft = submit.disabled ? [] : guessCells.map(cell => cell.value);
+    saveGame('palavra', { answer, guesses, draft });
+  }
+
+  // Draws an accepted guess and reports whether it ended the round.
+  function playGuess(word) {
+    const scores = scoreGuess(word, answer);
+    updateLetterScores(letterScores, word, scores);
+    drawKeyboard(letterScores);
+    const won = scores.every(score => score === 'correct');
+    drawRow(played, won ? answer : word, scores);
+    guesses.push(word);
+    played++;
+
+    if (won || played === maxAttempts) {
+      if (!won) notice.textContent = `palavra certa: ${answer.toUpperCase()}`;
+      keyboard.disabled = true;
+      submit.disabled = true;
+      return { over: true, won };
+    }
+    activateRow(played);
+    return { over: false, won };
+  }
 
   function startRound() {
     clearNotice();
     answer = pickAnswer(answers, answer);
+    resetBoard();
+    save();
+  }
+
+  function resetBoard() {
+    guesses = [];
     played = 0;
     letterScores.clear();
     drawKeyboard(letterScores);
@@ -248,6 +283,24 @@ try {
     activateRow(played);
     submit.disabled = false;
     focusCell();
+  }
+
+  function resume() {
+    const saved = loadGame('palavra');
+    if (!answers.includes(saved?.answer) || !Array.isArray(saved.guesses) || saved.guesses.length > maxAttempts ||
+        !saved.guesses.every(word => dictionary.get(normalizeWord(String(word))) === word)) return false;
+    answer = saved.answer;
+    resetBoard();
+    for (const word of saved.guesses) {
+      if (playGuess(word).over) break;
+    }
+    if (!submit.disabled) {
+      guessCells.forEach((_, index) => setLetter(index, String(saved.draft?.[index] ?? '').slice(0, 1)));
+      const next = guessCells.findIndex(cell => !cell.value);
+      selectCell(next === -1 ? wordLength - 1 : next);
+      focusCell();
+    }
+    return true;
   }
 
   form.addEventListener('submit', event => {
@@ -268,31 +321,21 @@ try {
     }
 
     clearNotice();
-    const scores = scoreGuess(word, answer);
-    updateLetterScores(letterScores, word, scores);
-    drawKeyboard(letterScores);
-    const won = scores.every(score => score === 'correct');
-    drawRow(played, won ? answer : word, scores);
-    played++;
-
-    if (won || played === maxAttempts) {
-      recordRound(played, won);
-      if (!won) notice.textContent = `palavra certa: ${answer.toUpperCase()}`;
-      keyboard.disabled = true;
-      submit.disabled = true;
-      newRound.focus();
-      return;
-    }
-    activateRow(played);
-    focusCell();
+    const { over, won } = playGuess(word);
+    if (over) recordRound(played, won);
+    save();
+    if (over) newRound.focus();
+    else focusCell();
   });
+  // Letters typed but not yet sent are kept when leaving the page.
+  window.addEventListener('pagehide', save);
 
   newRound.addEventListener('click', startRound);
   if (tutorial.open) {
     await new Promise(resolve => tutorial.addEventListener('close', resolve, { once: true }));
   }
   newRound.disabled = false;
-  startRound();
+  if (!resume()) startRound();
 } catch (error) {
   console.error(error);
 }

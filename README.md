@@ -1,6 +1,14 @@
 # Web Games Hub
 
-Web Games Hub is a browser games hub. Play Ring Sort, a color-sorting puzzle, Palavra, a Brazilian Portuguese word puzzle, or Jogo do 15, the classic sliding-tile puzzle.
+Web Games Hub is a browser games hub.
+
+## Games
+
+- **Ring Sort**: a color-sorting puzzle.
+- **Palavra**: a Brazilian Portuguese word puzzle.
+- **Jogo do 15**: the classic sliding-tile puzzle.
+- **Jardins Reais**: a queen-placement logic puzzle.
+- **Gelo e Fogo**: a fire-and-ice balance logic puzzle.
 
 ## Frontend stack
 

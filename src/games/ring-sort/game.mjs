@@ -1,3 +1,4 @@
+import { loadGame, saveGame } from '../../storage.mjs';
 import { colors, generatePuzzle, maxColors, maxHeight } from './puzzle.mjs';
 import { addExtraPeg, canMakeProgress, createGame, hasValidMoves, isCompletePeg, isSolved, moveRing, undoMove } from './rules.mjs';
 
@@ -14,7 +15,7 @@ let puzzle;
 let game;
 let selected;
 let phase = 'setup';
-let restartAfterFinish = false;
+let ending = null;
 
 function say(message) {
   elements.status.textContent = message;
@@ -74,6 +75,27 @@ function render() {
   if (!finished && focusedPeg !== undefined) {
     buttons[focusedPeg]?.focus({ preventScroll: true });
   }
+  saveGame('ring-sort', { puzzle, game, phase, ending });
+}
+
+function resume() {
+  const saved = loadGame('ring-sort');
+  if (!Array.isArray(saved?.puzzle?.layout) || !Array.isArray(saved.game?.pegs) ||
+      !Array.isArray(saved.game.history) || !['setup', 'playing', 'finished'].includes(saved.phase) ||
+      (saved.phase === 'finished' && !saved.ending)) return false;
+  ({ puzzle, game } = saved);
+  elements.colors.value = new Set(puzzle.layout.flat()).size;
+  elements.height.value = puzzle.cap;
+  elements.mystery.checked = puzzle.mystery;
+  selected = null;
+  phase = saved.phase;
+  if (phase === 'finished') {
+    finish(saved.ending.title, saved.ending.message, saved.ending.canRestart);
+  } else {
+    render();
+    say(prompts.start);
+  }
+  return true;
 }
 
 function start() {
@@ -136,7 +158,7 @@ function choose(index, button) {
 
 function finish(title, message, canRestart = false) {
   phase = 'finished';
-  restartAfterFinish = canRestart;
+  ending = { title, message, canRestart };
   selected = null;
   elements.result.textContent = title;
   elements.next.textContent = canRestart ? 'Reiniciar' : 'Nova partida';
@@ -175,7 +197,7 @@ elements['give-up'].addEventListener('click', () => {
 });
 elements.next.addEventListener('click', () => {
   if (phase !== 'finished') return;
-  if (restartAfterFinish) {
+  if (ending.canRestart) {
     phase = 'playing';
     start();
     elements.board.firstElementChild.focus();
@@ -192,4 +214,4 @@ for (const [select, max] of [[elements.colors, maxColors], [elements.height, max
     select.append(option);
   }
 }
-newPuzzle();
+if (!resume()) newPuzzle();

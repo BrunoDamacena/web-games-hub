@@ -1,3 +1,4 @@
+import { loadGame, saveGame } from '../../storage.mjs';
 import { createGame, generatePuzzle, isSolved, size, slide, undoMove } from './rules.mjs';
 
 const prompt = 'Toque em uma peça na mesma linha ou coluna do espaço vazio.';
@@ -32,6 +33,25 @@ function say(message) {
   elements.status.textContent = message;
 }
 
+function resume() {
+  const saved = loadGame('fifteen-puzzle');
+  const valid = tiles => Array.isArray(tiles) && tiles.length === size * size &&
+    [...tiles].sort((a, b) => a - b).every((tile, index) => tile === index);
+  if (!valid(saved?.layout) || !valid(saved.tiles) || !Array.isArray(saved.history)) return false;
+  layout = saved.layout;
+  game = { tiles: saved.tiles, history: saved.history };
+  finished = isSolved(game);
+  render();
+  if (finished) {
+    elements.result.textContent = 'Parabéns!';
+    const moves = game.history.length;
+    say(`Você ordenou as peças em ${moves} ${moves === 1 ? 'jogada' : 'jogadas'}.`);
+  } else {
+    say(prompt);
+  }
+  return true;
+}
+
 function render() {
   const { tiles, history } = game;
   elements.moves.textContent = history.length;
@@ -51,6 +71,7 @@ function render() {
     button.classList.toggle('placed', tile === index + 1);
     button.setAttribute('aria-label', `Peça ${tile}, linha ${row + 1}, coluna ${column + 1}`);
   });
+  saveGame('fifteen-puzzle', { layout, tiles, history });
 }
 
 function start() {
@@ -111,4 +132,4 @@ elements.next.addEventListener('click', () => {
   newPuzzle();
   buttons[0].focus();
 });
-newPuzzle();
+if (!resume()) newPuzzle();

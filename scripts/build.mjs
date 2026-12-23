@@ -27,6 +27,16 @@ const pages = [
     title: 'Jogo do 15 · Central de Jogos',
     description: 'Deslize as peças até colocar os números em ordem na Central de Jogos.',
   },
+  {
+    directory: 'games/royal-gardens',
+    title: 'Jardins Reais · Central de Jogos',
+    description: 'Coloque uma rainha em cada linha, coluna e canteiro sem que elas se toquem.',
+  },
+  {
+    directory: 'games/fire-and-ice',
+    title: 'Gelo e Fogo · Central de Jogos',
+    description: 'Equilibre fogo e gelo em cada linha e coluna, sem três iguais seguidos.',
+  },
 ];
 
 async function renderSite(destination) {

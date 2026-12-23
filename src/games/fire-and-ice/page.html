@@ -1,0 +1,32 @@
+    <section id="game" aria-labelledby="game-title">
+      <div class="intro">
+        <h1 id="game-title">Gelo e <em>Fogo</em></h1>
+        <p>Equilibre os dois elementos em cada linha e coluna.</p>
+      </div>
+      <div class="machine element-machine">
+        <div class="machine-top">
+          <label class="level">Tamanho
+            <select id="size"></select>
+          </label>
+          <div class="moves">TEMPO <strong id="time">0:00</strong></div>
+        </div>
+        <div class="playfield">
+          <div id="board" class="element-board" role="group" aria-label="Tabuleiro"></div>
+          <div id="win" class="win" hidden>
+            <strong>Parabéns!</strong>
+            <button id="next" type="button">Nova partida</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <div class="controls" aria-label="Controles do jogo">
+          <button id="hint" type="button"><span aria-hidden="true">?</span> Dica</button>
+          <button id="undo" type="button"><span aria-hidden="true">↶</span> Desfazer</button>
+          <button id="restart" type="button"><span aria-hidden="true">↻</span> Reiniciar</button>
+          <button id="new-game" type="button"><span aria-hidden="true">＋</span> Nova partida</button>
+        </div>
+      </div>
+      <aside class="instructions">
+        <span class="info" aria-hidden="true">i</span>
+        <p><strong>Como jogar</strong> Preencha todas as casas com fogo ou gelo. Cada linha e coluna precisa ter a mesma quantidade dos dois, sem três iguais seguidos. O sinal = une casas iguais e o sinal × une casas diferentes. Também não pode haver duas linhas iguais nem duas colunas iguais. Toque em uma casa para alternar entre fogo, gelo e vazio; as casas com borda forte são fixas. O botão Dica destaca a próxima casa a resolver; toque de novo para preenchê-la. No teclado, use as setas e Enter.</p>
+      </aside>
+    </section>

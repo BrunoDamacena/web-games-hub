@@ -22,7 +22,7 @@ test('never immediately repeats the preceding answer', () => {
 test('Termo snapshot preserves the guess and answer counts and accented spellings', async () => {
   const load = async filename => {
     const url = new URL(`../src/games/palavra/${filename}`, import.meta.url);
-    return (await readFile(url, 'utf8')).trim().split('\n');
+    return (await readFile(url, 'utf8')).trim().split(/\r?\n/);
   };
   const [words, answers] = await Promise.all([load('palavras.txt'), load('respostas.txt')]);
   const dictionary = new Set(words);

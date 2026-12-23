@@ -428,3 +428,114 @@ h1 em { color: var(--purple); font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   .slide-tile.invalid { animation: none; }
 }
+
+.crown-art svg { width: 46px; height: 46px; fill: #ffd577; stroke: #8a5a12; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.garden-machine { max-width: 550px; margin-inline: auto; }
+.garden-board {
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  width: min(100%, 450px);
+  aspect-ratio: 1;
+  grid-auto-rows: 1fr;
+  border: 3px solid var(--garden-edge);
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+}
+.garden-board { --garden-edge: #25173e; }
+:root[data-theme="dark"] .garden-board { --garden-edge: #f2eaff; }
+.garden-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 .5px #25173e66;
+  background-color: var(--bed);
+  color: #25173e;
+  font-size: calc(45cqi / var(--size));
+  font-weight: 900;
+}
+.garden-cell.edge-top { border-top: 3px solid var(--garden-edge); }
+.garden-cell.edge-left { border-left: 3px solid var(--garden-edge); }
+.garden-cell:hover { filter: brightness(.94); }
+.garden-cell:focus-visible { z-index: 1; outline-offset: -3px; }
+.garden-cell svg { position: absolute; inset: 16%; width: 68%; height: 68%; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.garden-cell.conflict { color: #9b0f27; background-image: repeating-linear-gradient(45deg, #c5163566 0 4px, transparent 4px 9px); }
+.garden-cell[data-region="0"] { --bed: #c9b3f5; }
+.garden-cell[data-region="1"] { --bed: #ffc996; }
+.garden-cell[data-region="2"] { --bed: #a5ccff; }
+.garden-cell[data-region="3"] { --bed: #a8dfa0; }
+.garden-cell[data-region="4"] { --bed: #ff9d8d; }
+.garden-cell[data-region="5"] { --bed: #f2e58a; }
+.garden-cell[data-region="6"] { --bed: #d5d2da; }
+.garden-cell[data-region="7"] { --bed: #f5aed4; }
+.garden-cell[data-region="8"] { --bed: #8fd9d9; }
+
+.element-art { grid-template-columns: repeat(2, 28px); gap: 4px; }
+.element-art svg { width: 28px; height: 40px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.element-art svg:first-child { fill: #ff9d45; stroke: #c4461c; }
+.element-art svg:last-child { stroke: #2b86c5; }
+.element-machine { max-width: 550px; margin-inline: auto; }
+.element-board {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.element-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 3px;
+  padding: 0;
+  border: 1px solid var(--tile-line);
+  border-radius: 18%;
+  background: var(--tile);
+  touch-action: manipulation;
+}
+.element-cell svg { position: absolute; inset: 18%; width: 64%; height: 64%; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.element-cell[data-symbol="1"] { background: #ffe0c2; }
+.element-cell[data-symbol="1"] svg { fill: #ff9d45; stroke: #b53a12; }
+.element-cell[data-symbol="2"] { background: #d3edff; }
+.element-cell[data-symbol="2"] svg { fill: none; stroke: #17689f; }
+.element-cell.given { border: 3px solid var(--text); cursor: default; }
+.element-cell.conflict { border-color: #d0183d; border-width: 3px; background-image: repeating-linear-gradient(45deg, #c5163555 0 4px, transparent 4px 9px); }
+.element-link {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(42cqi / var(--size));
+  height: calc(42cqi / var(--size));
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--tile-line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(36cqi / var(--size));
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Hints: a solid ring marks the square to act on, dashed rings the squares that explain why. */
+.garden-cell.hinted::after, .garden-cell.hint-area::after,
+.element-cell.hinted::after, .element-cell.hint-area::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.garden-cell.hint-area::after, .element-cell.hint-area::after { border: 2px dashed #5b21d6; }
+.garden-cell.hinted::after, .element-cell.hinted::after { border: 4px solid #5b21d6; box-shadow: 0 0 0 2px white, inset 0 0 0 2px white; }

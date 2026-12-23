@@ -1,0 +1,32 @@
+    <section id="game" aria-labelledby="game-title">
+      <div class="intro">
+        <h1 id="game-title">Jardins <em>Reais</em></h1>
+        <p>Dê a cada rainha o seu próprio jardim.</p>
+      </div>
+      <div class="machine garden-machine">
+        <div class="machine-top">
+          <label class="level">Tamanho
+            <select id="size"></select>
+          </label>
+          <div class="moves">TEMPO <strong id="time">0:00</strong></div>
+        </div>
+        <div class="playfield">
+          <div id="board" class="garden-board" role="group" aria-label="Canteiros"></div>
+          <div id="win" class="win" hidden>
+            <strong>Parabéns!</strong>
+            <button id="next" type="button">Nova partida</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <div class="controls" aria-label="Controles do jogo">
+          <button id="hint" type="button"><span aria-hidden="true">?</span> Dica</button>
+          <button id="undo" type="button"><span aria-hidden="true">↶</span> Desfazer</button>
+          <button id="restart" type="button"><span aria-hidden="true">↻</span> Reiniciar</button>
+          <button id="new-game" type="button"><span aria-hidden="true">＋</span> Nova partida</button>
+        </div>
+      </div>
+      <aside class="instructions">
+        <span class="info" aria-hidden="true">i</span>
+        <p><strong>Como jogar</strong> Coloque exatamente uma rainha em cada linha, cada coluna e cada canteiro colorido. As rainhas não podem se tocar, nem na diagonal. Toque em uma casa para marcar ou apagar ✕, toque duas vezes para coroar uma rainha, ou arraste para marcar várias casas com ✕. O botão Dica destaca a próxima jogada e explica o motivo; toque de novo para aplicá-la. No teclado, use as setas para mudar de casa e Enter para marcar (duas vezes para coroar).</p>
+      </aside>
+    </section>
