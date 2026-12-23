@@ -1,5 +1,7 @@
 import { loadGame, saveGame } from '../../storage.mjs';
-import { icon } from './art.mjs';
+import { fixture, icon } from './art.mjs';
+import { enableDrag } from './drag.mjs';
+import { createDust } from './dust.mjs';
 import { zones } from './room.mjs';
 import {
   advance, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
@@ -7,10 +9,11 @@ import {
 
 const elements = Object.fromEntries(
   ['progress', 'zone', 'note', 'floor', 'slots', 'dust', 'win', 'result', 'next', 'status', 'remaining',
-    'remaining-label', 'hint', 'wipe', 'restart']
+    'remaining-label', 'hint', 'wipe', 'restart', 'compare', 'cards']
     .map(id => [id, document.getElementById(id)]),
 );
-const prompt = 'Toque em um item para pegá-lo.';
+const prompt = 'Toque em um item para pegá-lo, ou arraste-o.';
+const machine = document.querySelector('.tidy-machine');
 
 let room;
 let zone;
@@ -19,6 +22,7 @@ let spots;
 let selected = null;
 let hinted = null;
 
+const cleanPrompt = 'Tudo guardado! Passe o dedo na poeira ou toque em Limpar.';
 const find = id => zone.items.find(item => item.id === id);
 const itemElement = id => elements.floor.querySelector(`[data-item="${id}"]`);
 const isLast = () => room.current === zones.length - 1;
@@ -56,25 +60,45 @@ function itemButton({ id, tilt }) {
 }
 
 function slotButton(slot) {
-  const stored = zone.items.filter(item => game.placed[item.id] === slot.id);
+  // In the order they were put away, so the newest is last.
+  const stored = Object.keys(game.placed).filter(id => game.placed[id] === slot.id).map(find);
   const element = button('tidy-slot', () => store(slot));
   element.dataset.slot = slot.id;
   element.style.setProperty('--span', slot.span);
   element.classList.toggle('marked', Boolean(slot.marked));
   element.classList.toggle('hinted', hinted === slot.id);
+  element.innerHTML = fixture(slot.id);
   element.append(text('span', slot.name));
-  // Where order or matching matters, show what is already there.
-  if (stored.length && (slot.rank || slot.pair)) {
-    const shelf = document.createElement('span');
-    shelf.className = 'tidy-stored';
-    shelf.innerHTML = stored.map(icon).join('');
-    element.append(shelf);
-  } else if (stored.length) {
-    element.append(text('small', `${stored.length} ${stored.length === 1 ? 'item' : 'itens'}`));
-  }
+  const shelf = document.createElement('span');
+  shelf.className = 'tidy-stored';
+  shelf.innerHTML = stored.map(icon).join('');
+  element.append(shelf);
   element.setAttribute('aria-label',
     `${slot.name}: ${stored.length ? stored.map(item => item.name).join(', ') : 'vazio'}`);
   return element;
+}
+
+// The whole room as it was found and as it is now.
+function renderCompare() {
+  elements.cards.replaceChildren(...zones.map((each, index) => {
+    const card = document.createElement('article');
+    const before = document.createElement('div');
+    before.className = 'tidy-before';
+    before.setAttribute('role', 'img');
+    before.setAttribute('aria-label', `${each.name} antes: ${each.items.length} itens espalhados`);
+    before.innerHTML = scatter(each, zoneSeed(room, index))
+      .map(({ id, tilt }) => `<span style="--tilt: ${tilt * 2}deg">${icon({ id })}</span>`).join('');
+    const after = document.createElement('div');
+    after.className = 'tidy-after';
+    after.setAttribute('role', 'img');
+    after.setAttribute('aria-label', `${each.name} depois: tudo guardado`);
+    const { placed } = room.zones[index];
+    after.innerHTML = each.slots.map(slot => `<span style="--span: ${slot.span}">${fixture(slot.id)}<span>${
+      Object.keys(placed).filter(id => placed[id] === slot.id).map(id => icon({ id })).join('')
+    }</span></span>`).join('');
+    card.append(text('h3', each.name), text('small', 'Antes'), text('small', 'Depois'), before, after);
+    return card;
+  }));
 }
 
 function render() {
@@ -97,7 +121,11 @@ function render() {
   elements.floor.replaceChildren(...spots.map(itemButton));
   elements.slots.replaceChildren(...zone.slots.map(slotButton));
   elements.floor.inert = elements.slots.inert = organized;
-  elements.dust.hidden = !organized || game.wiped;
+  elements.dust.toggleAttribute('hidden', !organized || game.wiped);
+  machine.classList.toggle('organized', organized);
+  const complete = isLast() && game.wiped;
+  elements.compare.hidden = !complete;
+  if (complete) renderCompare();
   elements.hint.hidden = organized;
   elements.wipe.hidden = !organized || game.wiped;
   elements.win.hidden = !game.wiped;
@@ -114,7 +142,7 @@ function enter() {
   selected = hinted = null;
   render();
   if (game.wiped) say(zone.done);
-  else if (isOrganized(zone, game)) say('Tudo guardado! Agora é só limpar.');
+  else if (isOrganized(zone, game)) say(cleanPrompt);
   else say(prompt);
 }
 
@@ -137,11 +165,13 @@ function explain(reason, item, slot) {
 }
 
 function store(slot) {
-  if (!selected) {
-    say('Escolha um item primeiro.');
-    return;
-  }
-  const item = find(selected);
+  if (!selected) say('Escolha um item primeiro.');
+  else attempt(selected, slot);
+}
+
+// Tapping and dragging both end here.
+function attempt(itemId, slot) {
+  const item = find(itemId);
   const reason = problem(zone, game, item.id, slot.id);
   if (reason) {
     const element = itemElement(item.id);
@@ -154,9 +184,12 @@ function store(slot) {
   place(zone, game, item.id, slot.id);
   selected = hinted = null;
   render();
+  elements.slots.querySelector(`[data-slot="${slot.id}"]`).classList.add('just-placed');
   if (isOrganized(zone, game)) {
-    say('Tudo guardado! Agora é só limpar.');
-    elements.wipe.focus();
+    say(cleanPrompt);
+    elements.wipe.focus({ preventScroll: true });
+    // The page just shrank, so bring the dust back into view.
+    document.querySelector('.tidy-field').scrollIntoView({ block: 'nearest' });
     return;
   }
   say(`Boa! ${item.name} no lugar.`);
@@ -181,12 +214,17 @@ elements.hint.addEventListener('click', () => {
   element.scrollIntoView({ block: 'nearest' });
   say(`Dica: ${find(selected).name} vai em ${zone.slots.find(slot => slot.id === hinted).name}.`);
 });
-elements.wipe.addEventListener('click', () => {
+// Swiping and the Limpar button both end here.
+function finishWipe() {
   if (!wipe(zone, game)) return;
   render();
   say(isLast() ? 'O quarto inteiro está arrumado. Ficou ótimo!' : `${zone.done} Ficou ótimo!`);
-  elements.next.focus();
-});
+  elements.next.focus({ preventScroll: true });
+}
+
+elements.wipe.addEventListener('click', finishWipe);
+createDust(elements.dust, finishWipe);
+enableDrag(elements.floor, (itemId, slotId) => attempt(itemId, zone.slots.find(slot => slot.id === slotId)));
 elements.next.addEventListener('click', () => {
   if (advance(room)) enter();
   else newRoom();

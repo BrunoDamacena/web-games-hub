@@ -9,7 +9,7 @@ Web Games Hub is a browser games hub.
 - **Jogo do 15**: the classic sliding-tile puzzle.
 - **Jardins Reais**: a queen-placement logic puzzle.
 - **Gelo e Fogo**: a fire-and-ice balance logic puzzle.
-- **Quarto em Ordem**: a relaxed room-tidying game in five zones, with placeholder art. See the [design document](docs/tidy-room-gdd.md).
+- **Quarto em Ordem**: a relaxed room-tidying game in five zones. See the [design document](docs/tidy-room-gdd.md).
 
 ## Frontend stack
 

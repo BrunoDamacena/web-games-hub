@@ -551,7 +551,7 @@ h1 em { color: var(--purple); font-style: normal; }
 .tidy-floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; width: 100%; }
 .tidy-item, .tidy-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 12px; color: var(--text); font-weight: 700; line-height: 1.2; text-align: center; touch-action: manipulation; }
 .tidy-item { min-height: 92px; padding: 6px 2px; border: 2px solid transparent; background: transparent; font-size: .8rem; scroll-margin-block: 80px 260px; }
-.tidy-item svg { width: 44px; height: 44px; transform: rotate(var(--tilt)); }
+.tidy-item svg { width: 48px; height: 48px; transform: rotate(var(--tilt)); touch-action: none; }
 .tidy-item[aria-pressed="true"] { border-color: var(--focus); background: var(--tile); }
 .tidy-item.placed { visibility: hidden; }
 .tidy-item.invalid { animation: shake .25s; }
@@ -560,15 +560,53 @@ h1 em { color: var(--purple); font-style: normal; }
 .tidy-slot:hover, .tidy-slot.hinted { border-color: var(--focus); }
 .tidy-slot.hinted { border-style: solid; background: var(--control-hover); }
 .tidy-slot.marked::before { content: ""; width: 14px; height: 14px; border: 2px dashed currentColor; border-radius: 50%; }
-.tidy-slot small { color: var(--muted); }
 .tidy-stored { display: flex; flex-wrap: wrap; justify-content: center; }
-.tidy-stored svg { width: 24px; height: 24px; }
-.tidy-dust { position: absolute; z-index: 2; inset: 0; border-radius: inherit; background: radial-gradient(#8d7b6a99 1.5px, transparent 2px) 0 0 / 13px 13px, radial-gradient(#8d7b6a66 3px, transparent 4px) 7px 5px / 41px 37px, #b7a58f55; }
+.tidy-stored svg { width: 22px; height: 22px; }
+.tidy-dust { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
 .tidy-field .win { z-index: 2; }
 /* Feedback stays visible below the destinations while the items scroll. */
 .tidy-machine .status { position: sticky; bottom: 0; z-index: 3; height: 56px; margin: 0; padding-block: 6px; display: grid; place-items: center; background: var(--surface); line-height: 1.3; }
 .tidy-machine .controls { margin-top: 8px; }
+/* Furniture sits behind each destination's name and contents. */
+.tidy-slot { position: relative; justify-content: flex-start; border-color: transparent; }
+.tidy-slot > span { position: relative; }
+.tidy-fixture { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tidy-stored:empty { display: none; }
+.tidy-slot.marked::before { position: relative; }
+.tidy-slot:hover, .tidy-slot.hinted, .tidy-slot.over { border-color: var(--focus); }
+.tidy-slot.over { border-style: solid; background: var(--control-hover); }
+.tidy-item { user-select: none; -webkit-user-select: none; }
+.tidy-item.dragging { opacity: .3; }
+.tidy-ghost { position: fixed; z-index: 10; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.tidy-ghost svg { position: absolute; width: 60px; height: 60px; margin: -44px 0 0 -30px; filter: drop-shadow(0 6px 4px #0006); }
+:root[data-theme="dark"] :is(.tidy-icon) { filter: drop-shadow(0 0 1px #fffc); }
+/* A tidy zone has no loose items left, so the dust fits on a small screen. */
+.tidy-machine.organized .tidy-floor { display: none; }
+.tidy-machine.organized .tidy-slots { position: static; }
+.tidy-compare { margin-top: 18px; }
+.tidy-compare h2 { text-align: center; margin: 0 0 10px; }
+.tidy-compare article { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-bottom: 14px; }
+.tidy-compare h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+.tidy-compare small { color: var(--muted); font-weight: 700; }
+.tidy-before, .tidy-after { min-width: 0; padding: 6px; border: 1px solid var(--board-line); border-radius: 10px; background: var(--board-surface); }
+.tidy-before { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; filter: sepia(.35); }
+.tidy-before svg { width: 24px; height: 24px; transform: rotate(var(--tilt)); }
+.tidy-after { display: grid; grid-template-columns: repeat(12, 1fr); align-content: center; gap: 3px; }
+.tidy-after > span { grid-column: span var(--span); position: relative; min-height: 34px; display: grid; place-items: center; }
+.tidy-after > span > span { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
+.tidy-after .tidy-icon { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tidy-slot.just-placed .tidy-stored svg:last-child { animation: tidy-pop .35s ease-out; }
+  .tidy-slot.just-placed::after { content: "✦"; position: absolute; top: -4px; right: 2px; color: #f2b01e; font-size: 1.1rem; animation: tidy-sparkle .7s ease-out forwards; }
+  .tidy-field .win { animation: tidy-fade .5s ease-out; }
+  .tidy-item, .tidy-slot { transition: background-color .15s ease; }
+}
+@keyframes tidy-pop { from { transform: scale(2.2); } }
+@keyframes tidy-sparkle { from { transform: scale(.3); } 60% { opacity: 1; } to { opacity: 0; transform: scale(1.4) rotate(60deg); } }
+@keyframes tidy-fade { from { opacity: 0; } }
 /* Short screens have no room to pin the destinations, only the feedback. */
 @media (max-height: 600px) { .tidy-slots { position: static; } }
 @media (prefers-reduced-motion: reduce) { .tidy-item.invalid { animation: none; } }
 .tidy-art svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tidy-field { user-select: none; -webkit-user-select: none; }
+@media (min-width: 600px) { .tidy-stored svg { width: 34px; height: 34px; } }

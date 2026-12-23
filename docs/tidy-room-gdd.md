@@ -1,6 +1,6 @@
 # Quarto em Ordem: Game Design Document
 
-*Working title. Draft 2, 2026-12-23.*
+*Working title. Draft 3, 2026-12-23.*
 
 ## 1. Overview
 
@@ -49,7 +49,7 @@ Zones are played in order. Difficulty rises from common sense to written notes.
 
 ### 3.2 Cama (bed): 8 items, introduces order
 
-Sheet, then duvet, then throw, then 2 pillows, then 2 cushions and the childhood plush toy. A layer is accepted only after the layers under it are in place. Pillows can be placed in either order, and so can the cushions and the plush toy.
+Sheet, then duvet, then throw, then 2 pillows, then 2 cushions and the childhood plush toy. A layer is accepted only after the layers under it are in place. Pillows can be placed in either order, and so can the cushions and the plush toy. The sheet, duvet and throw go on the mattress; the rest goes on the headboard.
 
 ### 3.3 Escrivaninha (desk): 12 items, introduces specific spots
 
@@ -57,7 +57,7 @@ Sheet, then duvet, then throw, then 2 pillows, then 2 cushions and the childhood
 |---|---|
 | 5 pens and pencils | Cup |
 | 3 school notebooks | Drawer |
-| Lamp | Left corner, marked by a clean circle in the dust |
+| Lamp | Left corner, marked by a dashed circle. An empty right corner makes it a choice |
 | Headphones | Wall hook |
 | 2 photos of friends | Pinboard |
 
@@ -120,7 +120,7 @@ Screen layout, top to bottom:
 3. A status line for feedback, announced to screen readers.
 4. Buttons: **Dica**, **Limpar** (when available), **Recomeçar** (asks for confirmation).
 
-A small room overview between zones shows what is finished. Showing one zone at a time keeps items large enough to tap on a phone.
+A row of labels above the play area shows which zones are finished. The before and after view compares all five zones once the room is complete. Showing one zone at a time keeps items large enough to tap on a phone.
 
 ## 6. Art, motion and sound
 
@@ -143,7 +143,9 @@ src/games/tidy-room/
   game.mjs    rendering and input
   rules.mjs   pure functions: can place, place, zone and room completion, hint
   room.mjs    data: zones, items, slots
-  art.mjs     SVG shapes
+  art.mjs     SVG drawings
+  drag.mjs    drag and drop
+  dust.mjs    swipe to wipe
 tests/tidy-room.test.mjs
 ```
 

@@ -25,8 +25,22 @@ export function createRoom(zones, seed) {
 }
 
 // Each zone gets its own mess from the one saved seed.
-export function zoneSeed(room) {
-  return (room.seed + room.current * 7919) >>> 0;
+export function zoneSeed(room, index = room.current) {
+  return (room.seed + index * 7919) >>> 0;
+}
+
+// Marks the grid cells a swipe touched and returns the share of the area now clean.
+export function brush(covered, width, height, x, y, radius, cell = 24) {
+  const columns = Math.ceil(width / cell);
+  const rows = Math.ceil(height / cell);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const centreX = Math.min(width, (column + 0.5) * cell);
+      const centreY = Math.min(height, (row + 0.5) * cell);
+      if (Math.hypot(centreX - x, centreY - y) <= radius) covered.add(row * columns + column);
+    }
+  }
+  return covered.size / (columns * rows);
 }
 
 // Why the item cannot go in the slot right now, or null when it can.

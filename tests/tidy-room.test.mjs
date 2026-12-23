@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fixture, icon } from '../src/games/tidy-room/art.mjs';
 import { bed, bookshelf, desk, floor, wardrobe, zones } from '../src/games/tidy-room/room.mjs';
 import {
-  advance, canPlace, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
+  advance, brush, canPlace, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
 } from '../src/games/tidy-room/rules.mjs';
 
 const empty = () => ({ placed: {}, wiped: false });
@@ -136,4 +137,23 @@ test('the scatter depends only on the seed and keeps every item', () => {
   assert.deepEqual(scatter(floor, 42), scatter(floor, 42));
   assert.notDeepEqual(scatter(floor, 42), scatter(floor, 43));
   assert.deepEqual(scatter(floor, 42).map(spot => spot.id).sort(), floor.items.map(item => item.id).sort());
+});
+
+test('every item and destination has a drawing', () => {
+  for (const zone of zones) {
+    for (const item of zone.items) assert.doesNotMatch(icon(item), /undefined/, item.id);
+    for (const slot of zone.slots) assert.doesNotMatch(fixture(slot.id), /undefined/, slot.id);
+  }
+});
+
+test('swiping cleans a growing share of the area, counted once', () => {
+  const covered = new Set();
+  const first = brush(covered, 240, 240, 40, 40, 34);
+  assert.ok(first > 0 && first < 0.1);
+  assert.equal(brush(covered, 240, 240, 40, 40, 34), first);
+  let cleared = first;
+  for (let y = 0; y <= 240; y += 40) {
+    for (let x = 0; x <= 240; x += 40) cleared = brush(covered, 240, 240, x, y, 34);
+  }
+  assert.equal(cleared, 1);
 });
