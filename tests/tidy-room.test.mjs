@@ -4,7 +4,7 @@ import { icon } from '../src/games/tidy-room/art.mjs';
 import { height, scenes, width } from '../src/games/tidy-room/scene.mjs';
 import { bed, bookshelf, desk, floor, wardrobe, zones } from '../src/games/tidy-room/room.mjs';
 import {
-  advance, brush, canPlace, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
+  advance, brush, canPlace, createRoom, dustPoints, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
 } from '../src/games/tidy-room/rules.mjs';
 
 const empty = () => ({ placed: {}, wiped: false });
@@ -146,16 +146,26 @@ test('every item has a drawing', () => {
   }
 });
 
-test('swiping cleans a growing share of the area, counted once', () => {
+test('wiping cleans a growing share of a patch, counted once', () => {
+  const points = dustPoints([[0, 0], [240, 0], [240, 24], [0, 24]]);
   const covered = new Set();
-  const first = brush(covered, 240, 240, 40, 40, 34);
-  assert.ok(first > 0 && first < 0.1);
-  assert.equal(brush(covered, 240, 240, 40, 40, 34), first);
-  let cleared = first;
-  for (let y = 0; y <= 240; y += 40) {
-    for (let x = 0; x <= 240; x += 40) cleared = brush(covered, 240, 240, x, y, 34);
+  const first = brush(covered, points, 20, 12, 32);
+  assert.ok(first > 0 && first < 0.3);
+  assert.equal(brush(covered, points, 20, 12, 32), first);
+  let share = first;
+  for (let x = 0; x <= 240; x += 32) share = brush(covered, points, x, 12, 32);
+  assert.equal(share, 1);
+});
+
+test('every zone has dust inside its picture, thick enough to be wiped', () => {
+  for (const zone of zones) {
+    const { dust } = scenes[zone.id];
+    assert.ok(dust.length > 1, zone.id);
+    for (const [index, outline] of dust.entries()) {
+      assert.ok(outline.every(([x, y]) => x >= 0 && x <= width && y >= 0 && y <= height), `${zone.id} dust ${index} leaves the picture`);
+      assert.ok(dustPoints(outline).length >= 10, `${zone.id} dust ${index} is too thin`);
+    }
   }
-  assert.equal(cleared, 1);
 });
 
 test('every zone has a picture with room for everything', () => {

@@ -9,8 +9,8 @@ import {
 } from './rules.mjs';
 
 const elements = Object.fromEntries(
-  ['progress', 'zone', 'note', 'floor', 'slots', 'dust', 'win', 'result', 'next', 'status', 'remaining',
-    'remaining-label', 'hint', 'wipe', 'restart', 'compare', 'cards', 'backdrop']
+  ['progress', 'zone', 'note', 'floor', 'slots', 'dust', 'duster', 'win', 'result', 'next', 'status', 'remaining',
+    'remaining-label', 'hint', 'restart', 'compare', 'cards', 'backdrop']
     .map(id => [id, document.getElementById(id)]),
 );
 const prompt = 'Toque ou arraste um item.';
@@ -24,7 +24,8 @@ let spots;
 let selected = null;
 let hinted = null;
 
-const cleanPrompt = 'Tudo guardado! Passe o dedo na poeira ou toque em Limpar.';
+const cleanPrompt = 'Tudo guardado! Agora passe o espanador na poeira.';
+const dust = createDust(elements.dust, elements.duster, finishWipe);
 const find = id => zone.items.find(item => item.id === id);
 const itemElement = id => elements.floor.querySelector(`[data-item="${id}"]`);
 const isLast = () => room.current === zones.length - 1;
@@ -174,12 +175,12 @@ function render() {
   elements.slots.replaceChildren(...zone.slots.map(slotButton));
   elements.floor.inert = elements.slots.inert = organized;
   elements.dust.toggleAttribute('hidden', !organized || game.wiped);
+  elements.duster.hidden = elements.dust.hasAttribute('hidden');
   machine.classList.toggle('organized', organized);
   const complete = isLast() && game.wiped;
   elements.compare.hidden = !complete;
   if (complete) renderCompare();
   elements.hint.hidden = organized;
-  elements.wipe.hidden = !organized || game.wiped;
   elements.win.hidden = !game.wiped;
   elements.result.textContent = zone.done;
   elements.next.textContent = isLast() ? 'Nova partida' : `Ir para: ${zones[room.current + 1]?.name}`;
@@ -195,6 +196,7 @@ function enter() {
   elements.win.style.bottom = scene.banner ? 'auto' : '';
   spots = scatter(zone, zoneSeed(room));
   selected = hinted = null;
+  dust.load(scene.dust);
   render();
   if (game.wiped) say(zone.done);
   else if (isOrganized(zone, game)) say(cleanPrompt);
@@ -242,7 +244,7 @@ function attempt(itemId, slot) {
   elements.slots.querySelector(`[data-slot="${slot.id}"]`).classList.add('just-placed');
   if (isOrganized(zone, game)) {
     say(cleanPrompt);
-    elements.wipe.focus({ preventScroll: true });
+    elements.duster.focus({ preventScroll: true });
     // The page just shrank, so bring the dust back into view.
     document.querySelector('.tidy-field').scrollIntoView({ block: 'nearest' });
     return;
@@ -270,7 +272,6 @@ elements.hint.addEventListener('click', () => {
   document.querySelector('.tidy-field').scrollIntoView({ block: 'nearest' });
   say(`Dica: ${find(selected).name} vai em ${zone.slots.find(slot => slot.id === hinted).name}.`);
 });
-// Swiping and the Limpar button both end here.
 function finishWipe() {
   if (!wipe(zone, game)) return;
   render();
@@ -278,8 +279,6 @@ function finishWipe() {
   elements.next.focus({ preventScroll: true });
 }
 
-elements.wipe.addEventListener('click', finishWipe);
-createDust(elements.dust, finishWipe);
 enableDrag(elements.floor, (itemId, slotId) => attempt(itemId, zone.slots.find(slot => slot.id === slotId)));
 elements.next.addEventListener('click', () => {
   if (advance(room)) enter();

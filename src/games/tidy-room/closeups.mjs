@@ -1,5 +1,5 @@
 // The desk, bookshelf and wardrobe, seen head on so that "left" and "top" are literal.
-import { block, ellipse, frontRoom, paleWood, polygon, rect, stroke, svg, wood } from './draw.mjs';
+import { band, block, ellipse, frontRoom, paleWood, patch, polygon, rect, stroke, svg, wood } from './draw.mjs';
 
 const spread = (count, from, step, y, size) => Array.from({ length: count }, (_, index) => [from + index * step, y, size]);
 // Two loose rows on the floor in front of the furniture.
@@ -13,6 +13,8 @@ const drawerFront = (w, h) => svg(w, h, rect(4, h - 34, w - 8, 31, wood[1], wood
 export const desk = {
   itemSize: 58,
   items: rows(12, 36, 65.5),
+  // The desk top, the pinboard frame and the floor.
+  dust: [band(12, 209, 376, 17), band(80, 10, 176, 13), patch(104, 388, 78, 32), patch(298, 398, 76, 32)],
   slots: {
     board: { at: [168, 74], size: [170, 110], stored: [[50, 58, 64], [120, 58, 64]] },
     hook: {
@@ -51,6 +53,8 @@ const shirtX = [62, 154, 246, 338];
 export const bookshelf = {
   itemSize: 56,
   items: rows(14, 33, 55.6),
+  // The top of the case, each shelf board and the floor.
+  dust: [band(14, 1, 372, 14), band(22, 107, 352, 15), band(22, 199, 352, 15), band(22, 295, 352, 15), patch(200, 392, 130, 38)],
   slots: {
     // Books fill the height of their place, so it can be compared at a glance.
     ...Object.fromEntries(shirtX.map((x, index) => [`top-${index + 1}`, { at: [x, 70], size: [88, 98], stored: [[44, 53, 84]], label: 'top' }])),
@@ -70,6 +74,8 @@ export const bookshelf = {
 export const wardrobe = {
   itemSize: 60,
   items: rows(12, 36, 65.5),
+  // The top of the wardrobe, its shelf and the floor.
+  dust: [band(14, 5, 372, 15), band(18, 206, 364, 16), patch(122, 388, 88, 34), patch(296, 404, 74, 30)],
   slots: {
     ...Object.fromEntries(shirtX.map((x, index) => [`hanger-${index + 1}`, {
       at: [x, 90], size: [88, 122], stored: [[44, 76, 82]], label: 'top',

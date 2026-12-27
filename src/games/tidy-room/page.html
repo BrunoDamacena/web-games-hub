@@ -12,9 +12,26 @@
         <p id="note" class="tidy-note" hidden></p>
         <div class="playfield tidy-field">
           <div id="backdrop" class="tidy-backdrop"></div>
+          <canvas id="dust" class="tidy-dust" aria-hidden="true" hidden></canvas>
           <div id="floor" class="tidy-floor" role="group" aria-label="Itens soltos"></div>
           <div id="slots" class="tidy-slots" role="group" aria-label="Onde guardar"></div>
-          <canvas id="dust" class="tidy-dust" aria-hidden="true" hidden></canvas>
+          <button id="duster" class="tidy-duster" type="button" aria-label="Espanador: aperte Enter para tirar o pó" hidden>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M44 44 88 88" stroke="#7a4a26" stroke-width="10" stroke-linecap="round"/>
+              <path d="M44 44 88 88" stroke="#e0a768" stroke-width="5" stroke-linecap="round"/>
+              <g fill="#b79cf0" stroke="#59429a" stroke-width="2">
+                <ellipse cx="32" cy="14" rx="9" ry="14"/><ellipse cx="14" cy="32" rx="14" ry="9"/>
+                <ellipse cx="17" cy="17" rx="9" ry="15" transform="rotate(-45 17 17)"/>
+                <ellipse cx="49" cy="20" rx="8" ry="14" transform="rotate(40 49 20)"/>
+                <ellipse cx="20" cy="49" rx="14" ry="8" transform="rotate(-40 20 49)"/>
+              </g>
+              <g fill="#ffd25e" stroke="#a9781a" stroke-width="2">
+                <ellipse cx="33" cy="25" rx="7" ry="11"/><ellipse cx="25" cy="34" rx="11" ry="7"/>
+                <ellipse cx="42" cy="34" rx="8" ry="11" transform="rotate(45 42 34)"/>
+              </g>
+              <path d="m36 46 10-10 10 10-10 10Z" fill="#e8705c" stroke="#8c3a30" stroke-width="2"/>
+            </svg>
+          </button>
           <div id="win" class="win" hidden>
             <strong id="result"></strong>
             <button id="next" type="button">Próxima parte</button>
@@ -23,7 +40,6 @@
         <p id="status" class="status" role="status"></p>
         <div class="controls" aria-label="Controles do jogo">
           <button id="hint" type="button"><span aria-hidden="true">?</span> Dica</button>
-          <button id="wipe" type="button" hidden><span aria-hidden="true">✦</span> Limpar</button>
           <button id="restart" type="button"><span aria-hidden="true">↻</span> Recomeçar</button>
         </div>
         <section id="compare" class="tidy-compare" aria-labelledby="compare-title" hidden>
@@ -33,6 +49,6 @@
       </div>
       <aside class="instructions">
         <span class="info" aria-hidden="true">i</span>
-        <p><strong>Como jogar</strong> Toque em um item e depois no lugar onde ele deve ficar, ou arraste-o até lá. Quando tudo estiver guardado, passe o dedo na poeira ou use o botão Limpar. Depois, siga para a próxima parte do quarto. Leia os bilhetes: eles dizem a ordem certa. Não há tempo nem pontuação.</p>
+        <p><strong>Como jogar</strong> Toque em um item e depois no lugar onde ele deve ficar, ou arraste-o até lá. Quando tudo estiver guardado, passe o espanador na poeira (no teclado, aperte Enter). Depois, siga para a próxima parte do quarto. Leia os bilhetes: eles dizem a ordem certa. Não há tempo nem pontuação.</p>
       </aside>
     </section>

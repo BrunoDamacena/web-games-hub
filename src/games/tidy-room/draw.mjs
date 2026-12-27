@@ -29,6 +29,15 @@ export const box = (x, y, z, w, d, h, [top, left, right, line]) =>
   + polygon([point(x + w, y, z), point(x + w, y + d, z), point(x + w, y + d, z + h), point(x + w, y, z + h)], right, line)
   + flat(x, y, w, d, z + h, top, line);
 
+// Outlines of the places where dust settles.
+export const band = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+export const patch = (x, y, rx, ry) => Array.from({ length: 14 }, (_, index) => {
+  // An uneven edge reads as dust rather than a painted oval.
+  const angle = index / 14 * 2 * Math.PI;
+  const reach = index % 2 ? 0.82 : 1;
+  return [x + Math.cos(angle) * rx * reach, y + Math.sin(angle) * ry * reach];
+});
+
 // A box seen from the front, with its top and right side showing.
 export const block = (x, y, w, h, [top, face, side, line], depth = 8) =>
   polygon([[x, y], [x + depth, y - depth], [x + w + depth, y - depth], [x + w, y]], top, line)

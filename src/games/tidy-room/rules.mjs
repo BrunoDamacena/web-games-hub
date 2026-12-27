@@ -29,18 +29,29 @@ export function zoneSeed(room, index = room.current) {
   return (room.seed + index * 7919) >>> 0;
 }
 
-// Marks the grid cells a swipe touched and returns the share of the area now clean.
-export function brush(covered, width, height, x, y, radius, cell = 24) {
-  const columns = Math.ceil(width / cell);
-  const rows = Math.ceil(height / cell);
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      const centreX = Math.min(width, (column + 0.5) * cell);
-      const centreY = Math.min(height, (row + 0.5) * cell);
-      if (Math.hypot(centreX - x, centreY - y) <= radius) covered.add(row * columns + column);
+// Evenly spaced points inside a patch of dust, to measure how much of it has been wiped.
+export function dustPoints(polygon, step = 6) {
+  const xs = polygon.map(([x]) => x);
+  const ys = polygon.map(([, y]) => y);
+  const inside = (x, y) => polygon.reduce((odd, [ax, ay], index) => {
+    const [bx, by] = polygon[(index + 1) % polygon.length];
+    return (ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay) ? !odd : odd;
+  }, false);
+  const points = [];
+  for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) {
+    for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) {
+      if (inside(x, y)) points.push([x, y]);
     }
   }
-  return covered.size / (columns * rows);
+  return points;
+}
+
+// Marks the points a swipe touched and returns the share of the patch now clean.
+export function brush(covered, points, x, y, radius) {
+  points.forEach(([px, py], index) => {
+    if (Math.hypot(px - x, py - y) <= radius) covered.add(index);
+  });
+  return covered.size / points.length;
 }
 
 // Why the item cannot go in the slot right now, or null when it can.

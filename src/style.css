@@ -635,10 +635,15 @@ h1 em { color: var(--purple); font-style: normal; }
 .tidy-machine .tidy-slot:is(:hover, .hinted, .over, :focus-visible) { border: 2px solid #fff; box-shadow: 0 0 0 3px #ffb300, 0 0 12px #ffd45c; }
 .tidy-ghost { position: fixed; z-index: 10; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .tidy-ghost svg { position: absolute; width: 60px; height: 60px; margin: -44px 0 0 -30px; filter: drop-shadow(0 6px 4px #0006); }
-:root[data-theme="dark"] :is(.tidy-backdrop, .tidy-field .tidy-slot, .tidy-picture) { filter: brightness(.8) saturate(.9); }
+:root[data-theme="dark"] :is(.tidy-backdrop, .tidy-field .tidy-slot, .tidy-dust, .tidy-picture) { filter: brightness(.8) saturate(.9); }
 /* A tidy zone has no loose items left. */
 .tidy-machine.organized .tidy-floor { display: none; }
-.tidy-dust { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
+/* Dust lies on the furniture, under whatever has been put away. */
+.tidy-dust { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
+.tidy-machine.organized .tidy-slot { pointer-events: none; }
+.tidy-duster { position: absolute; z-index: 2; width: 20%; aspect-ratio: 1; translate: -32% -32%; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; }
+.tidy-duster svg { overflow: visible; filter: drop-shadow(0 5px 3px #4a250f66); transform-origin: 32% 32%; }
+.tidy-sparkle { position: absolute; z-index: 2; translate: -50% -50%; color: #f2b01e; font-size: 1.8rem; pointer-events: none; }
 /* The room is the reward, so it stays in view behind a small banner. */
 .tidy-field .win { z-index: 3; inset: auto 10px 10px; gap: 6px; padding: 8px; border-radius: 14px; }
 .tidy-field .win strong { font-size: 1.3rem; }
@@ -660,10 +665,13 @@ h1 em { color: var(--purple); font-style: normal; }
   .tidy-slot.just-placed .tidy-stored:last-of-type { animation: tidy-pop .35s ease-out; }
   .tidy-slot.just-placed::after { content: "✦"; position: absolute; top: -4px; right: 2px; color: #f2b01e; font-size: 1.3rem; animation: tidy-sparkle .7s ease-out forwards; }
   .tidy-field .win { animation: tidy-fade .5s ease-out; }
+  .tidy-sparkle { animation: tidy-sparkle .7s ease-out forwards; }
+  .tidy-duster.wiping svg { animation: tidy-shake .25s linear infinite; }
 }
 @keyframes tidy-pop { from { scale: 1.8; } }
 @keyframes tidy-sparkle { from { scale: .3; } 60% { opacity: 1; } to { opacity: 0; scale: 1.4; rotate: 60deg; } }
 @keyframes tidy-fade { from { opacity: 0; } }
+@keyframes tidy-shake { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
 @media (prefers-reduced-motion: reduce) { .tidy-item.invalid { animation: none; } }
 /* On phones the title gives up its space to the room. */
 @media (max-width: 600px) {

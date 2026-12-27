@@ -30,7 +30,7 @@ The room belongs to a teenager, who never appears and is not given a gender. The
 1. Look at the messy zone.
 2. Select an item, then select where it goes.
 3. A correct spot snaps the item in. A wrong one sends it back with a short, friendly message.
-4. When every item is placed, wipe away the dust.
+4. When every item is placed, pick up the feather duster and dust the surfaces.
 5. The zone is marked done and the next one unlocks.
 
 After the fifth zone, the player sees a before and after of the whole room.
@@ -97,7 +97,7 @@ A note on the door reads:
 
 ### Cleaning
 
-Once a zone is organized, a dust layer appears. The player swipes across it to reveal the clean surface, finishing at about 80% coverage. A **Limpar** button does the same for keyboard and assistive technology users.
+Once a zone is organized, a feather duster appears and dust shows only where it would settle: furniture tops, shelf boards, the floor and the rug. It never lies on walls, clothes, fresh bedding or the things just put away. The player swipes the duster over each patch, which clears once about 80% of it has been covered; the zone is done when every patch is clean. From a keyboard or screen reader, each press of Enter or Space on the duster cleans one patch.
 
 ### Hints
 
@@ -118,7 +118,7 @@ Screen layout, top to bottom:
 1. Title and a progress indicator (zones done, items left).
 2. The play area, showing one zone at a time as a picture.
 3. A status line for feedback, announced to screen readers.
-4. Buttons: **Dica**, **Limpar** (when available), **Recomeçar** (asks for confirmation).
+4. Buttons: **Dica**, **Recomeçar** (asks for confirmation).
 
 A row of labels above the play area shows which zones are finished. The before and after view compares all five zones once the room is complete. Showing one zone at a time keeps items large enough to tap on a phone.
 
@@ -150,7 +150,7 @@ src/games/tidy-room/
   scene.mjs   floor and bed pictures, layout of every zone
   closeups.mjs  desk, bookshelf and wardrobe pictures
   drag.mjs    drag and drop
-  dust.mjs    swipe to wipe
+  dust.mjs    dust and the feather duster
 tests/tidy-room.test.mjs
 ```
 
@@ -166,7 +166,7 @@ The game also needs an entry in `scripts/build.mjs`, a card in `src/page.html` a
 
 | Milestone | Delivers |
 |---|---|
-| 1. Prototype | Floor zone with placeholder shapes, tap controls, a **Limpar** button, rules and tests |
+| 1. Prototype | Floor zone with placeholder shapes, tap controls, cleaning, rules and tests |
 | 2. All zones | Five zones playable, notes, hints, saving |
 | 3. Polish | Final SVG art, swipe to wipe, drag and drop, animations, before and after |
 
