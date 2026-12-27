@@ -601,3 +601,102 @@ h1 em { color: var(--purple); font-style: normal; }
   .drop { animation: drip 1s ease-in-out infinite; }
 }
 @keyframes drip { 50% { opacity: .45; } }
+
+.tidy-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; font-size: .75rem; font-weight: 800; color: var(--muted); }
+.tidy-progress li { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; }
+.tidy-progress li[aria-current="step"] { border-color: var(--focus); color: var(--text); background: var(--soft-surface); }
+.tidy-progress li.done::before { content: "✓ "; }
+.tidy-machine .level { padding-right: 11px; }
+.tidy-machine .level::after { content: none; }
+/* Each zone is a picture with items and destinations placed over it. */
+.tidy-machine .tidy-field { display: block; position: relative; aspect-ratio: 400 / 456; width: calc(100% + 14px); max-width: 540px; margin-inline: -7px; padding: 0; min-height: 0; align-self: center; justify-self: center; overflow: hidden; scroll-margin-bottom: 64px; user-select: none; -webkit-user-select: none; }
+@media (min-width: 600px) { .tidy-machine .tidy-field { width: 100%; margin-inline: auto; } }
+.tidy-backdrop, .tidy-floor, .tidy-slots { position: absolute; inset: 0; }
+.tidy-floor, .tidy-slots { pointer-events: none; }
+.tidy-field svg:not(.tidy-icon) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tidy-item, .tidy-slot { position: absolute; margin: 0; padding: 0; }
+.tidy-slot { pointer-events: none; }
+/* Things are drawn solid, each with its own shadow. Their boxes overlap far more than
+   they do, so the pile takes the clicks and works out what was hit. */
+.tidy-item { border: 0; border-radius: 0; background: none; pointer-events: none; }
+.tidy-item:hover { background: none; }
+.tidy-item svg { display: block; width: 100%; height: 100%; }
+.tidy-item:focus-visible { outline: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px var(--accent, #6d3fd6)); }
+.tidy-item.hinted { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ffb300) drop-shadow(0 0 6px #ffb300); }
+.tidy-item.invalid { animation: shake .25s; }
+.tidy-floor { pointer-events: auto; touch-action: manipulation; }
+.tidy-machine.organized .tidy-floor { pointer-events: none; }
+.tidy-defs { position: absolute; }
+
+.tidy-stored { position: absolute; pointer-events: none; }
+.tidy-stored svg { width: 100%; height: 100%; }
+.tidy-ghost { position: fixed; z-index: 10; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.tidy-ghost svg { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; filter: drop-shadow(0 4px 3px #0006); }
+:root[data-theme="dark"] :is(.tidy-backdrop, .tidy-field .tidy-slot, .tidy-dust, .tidy-picture) { filter: brightness(.8) saturate(.9); }
+:root[data-theme="dark"] .tidy-field .tidy-item > svg { filter: brightness(.9); }
+/* A tidy zone has no loose items left. */
+/* Dust lies on the furniture, under whatever has been put away. */
+.tidy-dust { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
+.tidy-duster { position: absolute; z-index: 2; width: 12%; aspect-ratio: 1; translate: -32% -32%; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; }
+.tidy-duster svg { overflow: visible; filter: drop-shadow(0 5px 3px #4a250f66); transform-origin: 32% 32%; }
+.tidy-sparkle { position: absolute; z-index: 2; translate: -50% -50%; color: #f2b01e; font-size: 1.8rem; pointer-events: none; }
+/* The room is the reward, so it stays in view behind a small banner. */
+.tidy-field .win { z-index: 3; inset: auto 10px 10px; gap: 6px; padding: 8px; border-radius: 14px; }
+.tidy-field .win strong { font-size: 1.3rem; }
+/* Baskets, backpack and feedback stay in view while the page scrolls. */
+.tidy-tray { position: sticky; bottom: 0; z-index: 4; display: grid; gap: 6px; padding: 8px 0 4px; background: var(--surface); }
+.tidy-tray ul { margin: 0; padding: 0; list-style: none; }
+.tidy-tray svg { width: 30px; height: 30px; flex: none; }
+.tidy-baskets-row { display: flex; align-items: center; gap: 8px; }
+.tidy-baskets { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tidy-basket { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; padding: 4px 6px; border: 2px solid #9a6b42; border-radius: 6px 6px 14px 14px; background: #f0c283; color: #3d2400; font-size: .75rem; font-weight: 800; line-height: 1.2; }
+.tidy-basket.empty { opacity: .4; }
+.tidy-basket b { display: block; font-size: 1rem; letter-spacing: 2px; }
+.tidy-queue { width: 3.6em; margin: 0; color: var(--muted); font-size: .72rem; font-weight: 800; text-align: center; line-height: 1.2; }
+.tidy-backpack { display: flex; justify-content: center; gap: 6px; }
+.tidy-backpack li { display: grid; place-items: center; width: 42px; height: 42px; border: 2px dashed var(--tile-line); border-radius: 10px; background: var(--tile); }
+.tidy-backpack li:not(:empty) { border-style: solid; }
+.tidy-machine.organized :is(.tidy-baskets-row, .tidy-backpack) { display: none; }
+.tidy-machine .status { min-height: 2.6em; margin: 0; display: grid; place-items: center; line-height: 1.3; font-size: .9rem; }
+.tidy-machine .controls { margin-top: 8px; }
+
+.tidy-compare { margin-top: 18px; }
+.tidy-compare h2 { text-align: center; margin: 0 0 10px; }
+.tidy-compare article { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-bottom: 14px; }
+.tidy-compare h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+.tidy-compare small { color: var(--muted); font-weight: 700; }
+.tidy-picture { position: relative; min-width: 0; aspect-ratio: 400 / 456; border-radius: 10px; overflow: hidden; }
+.tidy-picture > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tidy-picture .tidy-slot > svg:not(.tidy-icon) { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tidy-field .win { animation: tidy-fade .5s ease-out; }
+  .tidy-sparkle { animation: tidy-sparkle .7s ease-out forwards; }
+  .tidy-duster.wiping svg { animation: tidy-shake .25s linear infinite; }
+}
+@keyframes tidy-sparkle { from { scale: .3; } 60% { opacity: 1; } to { opacity: 0; scale: 1.4; rotate: 60deg; } }
+@keyframes tidy-fade { from { opacity: 0; } }
+@keyframes tidy-shake { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
+@media (prefers-reduced-motion: reduce) { .tidy-item.invalid { animation: none; } }
+/* On phones the title gives up its space to the room. */
+@media (max-width: 600px) {
+  main:has(.tidy-machine) { margin-top: 10px; }
+  #game:has(.tidy-machine) .intro { margin-bottom: 10px; }
+  #game:has(.tidy-machine) h1 { font-size: 1.7rem; margin: 0; letter-spacing: -.04em; }
+  #game:has(.tidy-machine) .intro p { display: none; }
+}
+.tidy-art svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Depth for the tray: woven baskets with a rim, and a backpack of sunken pockets. */
+.tidy-basket { position: relative; border: 0; border-radius: 6px 6px 18px 18px; padding-top: 10px; color: #2e1a00; text-shadow: 0 1px 0 #ffe2b3;
+  background:
+    linear-gradient(90deg, #5a2f0a59, #0000 18% 82%, #5a2f0a59),
+    repeating-linear-gradient(90deg, #0000 0 9px, #8a521f40 9px 12px),
+    repeating-linear-gradient(0deg, #f2c688 0 5px, #c98f50 5px 7px);
+  box-shadow: inset 0 -5px 6px #5a2f0a66, 0 4px 5px #2a150040; }
+.tidy-basket::before { content: ''; position: absolute; left: -3px; right: -3px; top: -2px; height: 9px; border-radius: 6px; background: linear-gradient(#e7b273, #8d5524); box-shadow: 0 2px 3px #2a150059; }
+.tidy-basket > span { padding: 1px 6px; border-radius: 6px; background: #fbe3bdd9; }
+.tidy-basket svg { width: 38px; height: 38px; }
+.tidy-backpack li { box-shadow: inset 0 3px 6px #2a15402e; }
+.tidy-backpack svg { width: 40px; height: 40px; }
+.tidy-tray .tidy-baskets-row, .tidy-tray .tidy-backpack { width: 100%; max-width: 420px; margin-inline: auto; }
