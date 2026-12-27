@@ -1,0 +1,40 @@
+    <section id="game" aria-labelledby="game-title">
+      <div class="intro">
+        <h1 id="game-title">Canos <em>Estourados</em></h1>
+        <p>Feche todos os vazamentos antes que as peças acabem.</p>
+      </div>
+      <div class="machine pipe-machine">
+        <div class="machine-top">
+          <label class="level">Dificuldade
+            <select id="level">
+              <option value="easy">Fácil</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Difícil</option>
+            </select>
+          </label>
+          <div class="moves">VAZAMENTOS <strong id="leaks">0</strong></div>
+          <div class="moves">NO MONTE <strong id="deck">0</strong></div>
+        </div>
+        <div class="playfield pipe-field">
+          <div class="pipe-view">
+            <div id="board" class="pipe-board" role="group" aria-label="Planta da casa"></div>
+          </div>
+          <div id="end" class="win" hidden>
+            <strong id="end-title"></strong>
+            <p id="end-text"></p>
+            <button id="next" type="button">Nova partida</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <div id="hand" class="pipe-hand" role="group" aria-label="Suas peças"></div>
+        <div class="controls" aria-label="Controles do jogo">
+          <button id="turn" type="button"><span aria-hidden="true">⟳</span> Girar</button>
+          <button id="swap" type="button"><span aria-hidden="true">⇄</span> Trocar peças</button>
+          <button id="new-game" type="button"><span aria-hidden="true">＋</span> Nova partida</button>
+        </div>
+      </div>
+      <aside class="instructions">
+        <span class="info" aria-hidden="true">i</span>
+        <p><strong>Como jogar</strong> Um cano estourou no meio da casa. Escolha uma das três peças, gire se precisar e toque em uma casa marcada para ver como ela fica; toque de novo para encaixar. A peça precisa continuar pelo menos um cano, e combinar com todas as vizinhas. A casa não tem limites: arraste ou role a planta para ver o resto. Feche todas as pontas para vencer. Trocar peças manda a mão para o fundo do monte; as peças só se gastam quando são encaixadas. No teclado, use R para girar, 1 a 3 para escolher a peça, as setas para andar pela planta e Enter para encaixar.</p>
+      </aside>
+    </section>

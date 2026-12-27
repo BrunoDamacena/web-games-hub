@@ -9,6 +9,7 @@ Web Games Hub is a browser games hub.
 - **Jogo do 15**: the classic sliding-tile puzzle.
 - **Jardins Reais**: a queen-placement logic puzzle.
 - **Gelo e Fogo**: a fire-and-ice balance logic puzzle.
+- **Canos Estourados**: a solo tile-laying puzzle about sealing every leak. See the [design document](docs/burst-pipes-gdd.md).
 
 ## Frontend stack
 
