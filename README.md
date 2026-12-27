@@ -10,7 +10,7 @@ Web Games Hub is a browser games hub.
 - **Jardins Reais**: a queen-placement logic puzzle.
 - **Gelo e Fogo**: a fire-and-ice balance logic puzzle.
 - **Canos Estourados**: a solo tile-laying puzzle about sealing every leak. See the [design document](docs/burst-pipes-gdd.md).
-- **Quarto em Ordem**: a relaxed room-tidying game in five zones. See the [design document](docs/tidy-room-gdd.md).
+- **Quarto em Ordem**: a room-tidying puzzle: dig through piles and sort them into baskets before your backpack fills up. See the [design document](docs/tidy-room-gdd.md).
 
 ## Frontend stack
 

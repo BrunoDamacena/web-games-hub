@@ -1,9 +1,7 @@
 // Where everything goes in each zone's picture. Units are those of the 400×456 drawing.
-//   items: where the loose ones lie, by their place in the scatter.
-//   slots: `at` is the centre of the tap area and `stored` lists [x, y, size] inside it,
-//          in the order things are put away. `back` and `front` draw around them.
+//   slots: furniture drawn over the picture. `stored` lists [x, y, size] inside each one
+//          for the `kept` things that show once the zone is tidy.
 //   dust: outlines of the surfaces that need dusting once everything is away.
-//   banner: top of the "done" message, where the default at the bottom would hide something.
 import { bookshelf, desk, wardrobe } from './closeups.mjs';
 import {
   box, ellipse, flat, height, leftWall, orange, paleWood, patch, point, polygon, rect, rightWall, sheet, stroke, svg,
@@ -100,6 +98,12 @@ const top = (x, y, w, d, z) => [point(x, y, z), point(x + w, y, z), point(x + w,
 
 const room = () => rect(0, 0, width, height, '#dba56a', 'none', 0) + floorBoards() + walls() + window_();
 
+const kept = {
+  hamper: ['t-shirt', 'jeans', 'hoodie', 'sock', 'shorts'],
+  bin: ['paper', 'can', 'chips', 'banana', 'juice'],
+  crate: ['ball', 'skateboard', 'racket', 'sneakers'],
+};
+
 // The hamper, bin and crate, drawn on a 78×70 grid.
 const outline = (d, fill, line) => `<path d="${d}" fill="${fill}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`;
 const shadow = ellipse(39, 63, 37, 7, '#5a2f1433');
@@ -124,6 +128,7 @@ const containers = {
   },
 };
 const container = (id, at) => ({
+  kept: kept[id],
   at,
   size: [84, 76],
   back: svg(78, 70, containers[id].back),
@@ -132,13 +137,6 @@ const container = (id, at) => ({
 });
 
 const floor = {
-  itemSize: 64,
-  // Loose piles: on the bed, by the desk, on the rug and in the corner.
-  items: [
-    [150, 178], [112, 214], [366, 204], [340, 262], [366, 296], [208, 262], [248, 282],
-    [196, 306], [262, 240], [236, 322], [54, 298], [92, 322], [130, 342], [300, 338],
-  ],
-  banner: 196,
   // The rug, the open floor, the desk and the top of the headboard.
   dust: [patch(196, 300, 62, 28), patch(56, 326, 46, 22), patch(346, 340, 46, 24), top(178, 4, 32, 42, 56), top(0, 12, 92, 14, 62)],
   slots: { hamper: container('hamper', [60, 416]), bin: container('bin', [208, 416]), crate: container('crate', [334, 416]) },
@@ -162,15 +160,14 @@ const [mattressX, mattressY] = point(78, 172, 40);
 const [headX, headY] = point(76, 46, 40);
 
 const bed = {
-  itemSize: 62,
   // Never on the fresh bedding.
   dust: [top(0, 7, 154, 16, 92), top(132, 4, 92, 14, 113), patch(108, 404, 82, 30), patch(318, 348, 58, 34)],
-  items: [[46, 356], [120, 382], [204, 362], [282, 336], [350, 296], [64, 422], [196, 424], [322, 408]],
   slots: {
     // The covers appear on the bed itself.
-    mattress: { at: [mattressX - 4, mattressY], size: [110, 100], stored: [] },
+    mattress: { kept: [], at: [mattressX - 4, mattressY], size: [110, 100], stored: [] },
     headboard: {
-      at: [headX + 8, headY - 6], size: [124, 92], label: 'top',
+      kept: ['pillow-a', 'pillow-b', 'plush', 'cushion-a', 'cushion-b'],
+      at: [headX + 8, headY - 6], size: [124, 92],
       stored: [[36, 40, 66], [84, 62, 66], [40, 70, 46], [70, 38, 46], [98, 30, 52]],
     },
   },

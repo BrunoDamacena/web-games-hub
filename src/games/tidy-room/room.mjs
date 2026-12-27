@@ -1,159 +1,53 @@
-// Entries are [id, name, extra properties].
-const items = (kind, entries) => entries.map(([id, name, extra]) => ({ id, name, kind, ...extra }));
-// `span` is the slot's width in a 12-column row.
-const slot = (id, name, accepts, span, extra) => ({ id, name, accepts, span, ...extra });
-const ranked = (prefix, name, kind) => [1, 2, 3, 4].map(rank => slot(`${prefix}-${rank}`, `${name} ${rank}`, [kind], 3, { rank }));
+// The kinds of things lying around. Each basket takes one type; entries are [drawing, name].
+const type = (id, name, entries) => ({ id, name, items: entries.map(([art, label]) => ({ art, name: label })) });
 
-export const floor = {
-  id: 'floor',
-  name: 'Chão',
-  done: 'Chão em ordem!',
-  slots: [
-    slot('hamper', 'Cesto de roupa', ['clothes'], 4),
-    slot('bin', 'Lixeira', ['trash'], 4),
-    slot('crate', 'Caixa de esportes', ['sports'], 4),
-  ],
-  items: [
-    ...items('clothes', [
-      ['t-shirt', 'Camiseta'],
-      ['jeans', 'Calça jeans'],
-      ['hoodie', 'Moletom'],
-      ['sock', 'Meia suada'],
-      ['shorts', 'Bermuda'],
-    ]),
-    ...items('trash', [
-      ['paper', 'Papel amassado'],
-      ['can', 'Lata de refri'],
-      ['chips', 'Pacote de salgadinho'],
-      ['banana', 'Casca de banana'],
-      ['juice', 'Caixa de suco'],
-    ]),
-    ...items('sports', [
-      ['ball', 'Bola'],
-      ['skateboard', 'Skate'],
-      ['racket', 'Raquete'],
-      ['sneakers', 'Par de tênis'],
-    ]),
-  ],
-};
+export const types = [
+  type('clothes', 'Roupas', [['t-shirt', 'Camiseta'], ['jeans', 'Calça jeans'], ['hoodie', 'Moletom'], ['shorts', 'Bermuda'], ['cargo', 'Calça cargo'], ['joggers', 'Calça de moletom'], ['light', 'Camiseta cinza'], ['black', 'Camiseta preta']]),
+  type('socks', 'Meias', [['sock', 'Meia suada'], ['striped', 'Meia listrada'], ['dotted', 'Meia de bolinhas'], ['plain', 'Meia lisa'], ['argyle', 'Meia de losangos']]),
+  type('trash', 'Lixo', [['paper', 'Papel amassado'], ['can', 'Lata de refri'], ['chips', 'Pacote de salgadinho'], ['banana', 'Casca de banana'], ['juice', 'Caixa de suco'], ['apple', 'Miolo de maçã'], ['pizza', 'Caixa de pizza']]),
+  type('sports', 'Esportes', [['ball', 'Bola de futebol'], ['basketball', 'Bola de basquete'], ['skateboard', 'Skate'], ['racket', 'Raquete'], ['sneakers', 'Par de tênis'], ['cap', 'Boné']]),
+  type('stationery', 'Papelaria', [['pencil', 'Lápis'], ['blue-pen', 'Caneta azul'], ['black-pen', 'Caneta preta'], ['marker', 'Marca-texto'], ['mechanical', 'Lapiseira'], ['scissors', 'Tesoura'], ['ruler', 'Régua']]),
+  type('books', 'Livros', [['math', 'Caderno de Matemática'], ['science', 'Caderno de Ciências'], ['history', 'Caderno de História'], ['portuguese', 'Livro de Português'], ['english', 'Livro de Inglês'], ['geography', 'Livro de Geografia'], ['physics', 'Livro de Física']]),
+  type('bedding', 'Roupa de cama', [['sheet', 'Lençol'], ['duvet', 'Edredom'], ['throw', 'Manta'], ['pillow-a', 'Travesseiro branco'], ['pillow-b', 'Travesseiro azul'], ['cushion-a', 'Almofada redonda'], ['cushion-b', 'Almofada quadrada']]),
+  type('toys', 'Brinquedos', [['plush', 'Ursinho de pelúcia'], ['cube', 'Cubo mágico'], ['car', 'Carrinho'], ['yoyo', 'Ioiô'], ['dice', 'Dado'], ['robot', 'Robô']]),
+  type('decor', 'Enfeites', [['trophy', 'Troféu'], ['globe', 'Globo'], ['piggy', 'Cofrinho'], ['lamp', 'Luminária'], ['photo-class', 'Foto da turma'], ['photo-show', 'Foto do show']]),
+  type('tech', 'Eletrônicos', [['headphones', 'Fones de ouvido'], ['phone', 'Celular'], ['controller', 'Controle de videogame'], ['charger', 'Carregador'], ['camera', 'Câmera'], ['speaker', 'Caixa de som']]),
+  type('dishes', 'Louça', [['mug', 'Caneca'], ['plate', 'Prato'], ['glass', 'Copo'], ['bowl', 'Tigela'], ['cutlery', 'Talheres']]),
+  type('care', 'Higiene', [['toothbrush', 'Escova de dentes'], ['comb', 'Pente'], ['perfume', 'Perfume'], ['soap', 'Sabonete'], ['deodorant', 'Desodorante']]),
+  type('music', 'Música', [['guitar', 'Violão'], ['vinyl', 'Disco de vinil'], ['cassette', 'Fita cassete'], ['tambourine', 'Pandeiro'], ['flute', 'Flauta']]),
+];
 
-// A layer is accepted only when every lower layer is on the bed.
-export const bed = {
-  id: 'bed',
-  name: 'Cama',
-  done: 'Cama arrumada!',
-  slots: [
-    slot('mattress', 'Colchão', ['cover'], 6),
-    slot('headboard', 'Cabeceira', ['pillow', 'cushion'], 6),
-  ],
-  items: [
-    ...items('cover', [
-      ['sheet', 'Lençol', { layer: 1 }],
-      ['duvet', 'Edredom', { layer: 2 }],
-      ['throw', 'Manta', { layer: 3 }],
-    ]),
-    ...items('pillow', [
-      ['pillow-a', 'Travesseiro branco', { layer: 4 }],
-      ['pillow-b', 'Travesseiro azul', { layer: 4 }],
-    ]),
-    ...items('cushion', [
-      ['cushion-a', 'Almofada redonda', { layer: 5 }],
-      ['cushion-b', 'Almofada quadrada', { layer: 5 }],
-      ['plush', 'Ursinho de pelúcia', { layer: 5 }],
-    ]),
-  ],
-};
+// Socks are clothes too, so the two never share a room.
+export const rivals = [['clothes', 'socks']];
 
-export const desk = {
-  id: 'desk',
-  name: 'Escrivaninha',
-  done: 'Escrivaninha em ordem!',
-  slots: [
-    slot('left', 'Canto esquerdo', ['lamp'], 4),
-    slot('board', 'Mural', ['photo'], 4),
-    slot('right', 'Canto direito', [], 4),
-    slot('cup', 'Porta-lápis', ['pen'], 4),
-    slot('drawer', 'Gaveta', ['notebook'], 4),
-    slot('hook', 'Gancho na parede', ['headphones'], 4),
-  ],
-  items: [
-    ...items('pen', [
-      ['pencil', 'Lápis'],
-      ['blue-pen', 'Caneta azul'],
-      ['black-pen', 'Caneta preta'],
-      ['marker', 'Marca-texto'],
-      ['mechanical', 'Lapiseira'],
-    ]),
-    ...items('notebook', [
-      ['math', 'Caderno de Matemática'],
-      ['science', 'Caderno de Ciências'],
-      ['history', 'Caderno de História'],
-    ]),
-    ...items('lamp', [['lamp', 'Luminária']]),
-    ...items('headphones', [['headphones', 'Fones de ouvido']]),
-    ...items('photo', [['photo-class', 'Foto da turma'], ['photo-show', 'Foto do show']]),
-  ],
-};
-
-export const bookshelf = {
-  id: 'bookshelf',
-  name: 'Estante',
-  done: 'Estante em ordem!',
-  note: 'Romances e quadrinhos em cima, do mais alto para o mais baixo. Livros da escola (com etiqueta) no meio. Embaixo, enfeites à esquerda e jogos à direita.',
-  rankMessage: 'Confira a ordem das alturas no bilhete.',
-  slots: [
-    ...ranked('top', 'Cima', 'story'),
-    slot('middle', 'Prateleira do meio', ['school'], 12),
-    slot('bottom-left', 'Embaixo, à esquerda', ['decor'], 6),
-    slot('bottom-right', 'Embaixo, à direita', ['game'], 6),
-  ],
-  items: [
-    ...items('story', [
-      ['novel', 'Romance, 30 cm', { rank: 1 }],
-      ['comic', 'Quadrinho, 26 cm', { rank: 2 }],
-      ['almanac', 'Almanaque, 22 cm', { rank: 3 }],
-      ['manga', 'Mangá, 18 cm', { rank: 4 }],
-    ]),
-    ...items('school', [
-      ['portuguese', 'Livro de Português'],
-      ['english', 'Livro de Inglês'],
-      ['geography', 'Livro de Geografia'],
-      ['physics', 'Livro de Física'],
-    ]),
-    ...items('decor', [['trophy', 'Troféu'], ['globe', 'Globo'], ['piggy', 'Cofrinho']]),
-    ...items('game', [['racing', 'Jogo de corrida'], ['soccer', 'Jogo de futebol'], ['quest', 'Jogo de aventura']]),
-  ],
-};
-
-export const wardrobe = {
-  id: 'wardrobe',
-  name: 'Guarda-roupa',
-  done: 'Quarto arrumado!',
-  note: 'Camisetas da mais clara para a mais escura. Calças dobradas na prateleira. Cada gaveta, um par de meias.',
-  rankMessage: 'Confira a ordem das cores no bilhete.',
-  slots: [
-    ...ranked('hanger', 'Cabide', 'shirt'),
-    slot('shelf', 'Prateleira', ['trousers'], 12),
-    ...[1, 2, 3].map(number => slot(`drawer-${number}`, `Gaveta ${number}`, ['pair'], 4, { pair: true })),
-  ],
-  items: [
-    ...items('shirt', [
-      ['white', 'Camiseta branca, 1 bolinha', { rank: 1 }],
-      ['light', 'Camiseta cinza-clara, 2 bolinhas', { rank: 2 }],
-      ['dark', 'Camiseta cinza-escura, 3 bolinhas', { rank: 3 }],
-      ['black', 'Camiseta preta, 4 bolinhas', { rank: 4 }],
-    ]),
-    ...items('trousers', [['cargo', 'Calça cargo'], ['joggers', 'Calça de moletom']]),
-    ...items('pair', [
-      ['striped-a', 'Meia listrada', { pattern: 'striped' }],
-      ['striped-b', 'Meia listrada', { pattern: 'striped' }],
-      ['dotted-a', 'Meia de bolinhas', { pattern: 'dotted' }],
-      ['dotted-b', 'Meia de bolinhas', { pattern: 'dotted' }],
-      ['plain-a', 'Meia lisa', { pattern: 'plain' }],
-      ['plain-b', 'Meia lisa', { pattern: 'plain' }],
-    ]),
-  ],
-};
+// Each zone deals `kinds` types filling `baskets` baskets, so more of both is harder.
+// `areas` are where the piles may lie, as [left, top, right, bottom] in picture units.
+const zone = (id, name, done, kinds, baskets, areas) => ({ id, name, done, kinds, baskets, areas });
 
 // The order in which the zones are played.
-export const zones = [floor, bed, desk, bookshelf, wardrobe];
+export const zones = [
+  zone('floor', 'Chão', 'Chão em ordem!', 8, 30, [
+    [50, 180, 250, 270], // the bed
+    [26, 235, 374, 434], // the rug and floor
+  ]),
+  zone('bed', 'Cama', 'Cama arrumada!', 9, 35, [
+    [40, 175, 260, 325], // the mattress
+    [26, 290, 374, 434],
+  ]),
+  zone('desk', 'Escrivaninha', 'Escrivaninha em ordem!', 10, 40, [
+    [26, 170, 374, 218], // the desk top
+    [40, 245, 360, 300], // under the desk
+    [26, 290, 374, 434],
+  ]),
+  zone('bookshelf', 'Estante', 'Estante em ordem!', 10, 45, [
+    [34, 60, 366, 94], // the three shelves
+    [34, 156, 366, 186],
+    [34, 248, 366, 282],
+    [26, 325, 374, 434],
+  ]),
+  zone('wardrobe', 'Guarda-roupa', 'Quarto arrumado!', 10, 50, [
+    [34, 90, 366, 198], // the hanging space
+    [34, 245, 366, 298], // the drawers
+    [26, 325, 374, 434],
+  ]),
+];

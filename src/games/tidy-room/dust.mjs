@@ -2,7 +2,7 @@ import { brush, dustPoints } from './rules.mjs';
 import { height, width } from './scene.mjs';
 
 // In picture units, about the width of the duster's feathers.
-const reach = 25;
+const reach = 20;
 const enough = 0.8;
 // Canvas pixels for each picture unit, so that it stays crisp on large screens.
 const sharpness = 2;
