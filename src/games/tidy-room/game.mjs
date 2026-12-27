@@ -1,22 +1,24 @@
 import { loadGame, saveGame } from '../../storage.mjs';
-import { fixture, icon } from './art.mjs';
+import { icon } from './art.mjs';
 import { enableDrag } from './drag.mjs';
 import { createDust } from './dust.mjs';
 import { zones } from './room.mjs';
+import { height, scenes, width } from './scene.mjs';
 import {
   advance, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
 } from './rules.mjs';
 
 const elements = Object.fromEntries(
   ['progress', 'zone', 'note', 'floor', 'slots', 'dust', 'win', 'result', 'next', 'status', 'remaining',
-    'remaining-label', 'hint', 'wipe', 'restart', 'compare', 'cards']
+    'remaining-label', 'hint', 'wipe', 'restart', 'compare', 'cards', 'backdrop']
     .map(id => [id, document.getElementById(id)]),
 );
-const prompt = 'Toque em um item para pegá-lo, ou arraste-o.';
+const prompt = 'Toque ou arraste um item.';
 const machine = document.querySelector('.tidy-machine');
 
 let room;
 let zone;
+let scene;
 let game;
 let spots;
 let selected = null;
@@ -45,58 +47,105 @@ function text(tag, content) {
   return element;
 }
 
-function itemButton({ id, tilt }) {
+// Positions an element as a box centred on [x, y] inside a parent measuring `of`.
+function put(element, [x, y], [w, h], of = [width, height]) {
+  Object.assign(element.style, {
+    left: `${(x - w / 2) / of[0] * 100}%`,
+    top: `${(y - h / 2) / of[1] * 100}%`,
+    width: `${w / of[0] * 100}%`,
+    height: `${h / of[1] * 100}%`,
+  });
+}
+
+function itemButton({ id, tilt }, index) {
   const item = find(id);
   const element = button('tidy-item', () => select(id));
   element.dataset.item = id;
   // Books and shirts stay upright so they can be compared.
   element.style.setProperty('--tilt', `${item.rank ? 0 : tilt}deg`);
   element.innerHTML = icon(item);
-  element.append(text('span', item.name));
+  // The room speaks for itself; the name shows in the status line.
+  element.setAttribute('aria-label', item.name);
+  element.title = item.name;
+  put(element, scene.items[index], [scene.itemSize, scene.itemSize]);
   // A placed item keeps its spot, so the rest of the mess does not move.
   if (Object.hasOwn(game.placed, id)) element.classList.add('placed');
   else element.setAttribute('aria-pressed', selected === id);
   return element;
 }
 
+// Fills a slot's picture: what is behind, what has been put away and what is in front.
+function furnish(element, spot, ids) {
+  element.innerHTML = spot.back ?? '';
+  ids.slice(0, spot.stored.length).forEach((id, index) => {
+    const [x, y, size] = spot.stored[index];
+    const thing = document.createElement('span');
+    thing.className = 'tidy-stored';
+    thing.innerHTML = icon({ id });
+    put(thing, [x, y], [size, size], spot.size);
+    element.append(thing);
+  });
+  element.insertAdjacentHTML('beforeend', spot.front ?? '');
+}
+
+// In the order they were put away, so the newest is last.
+const storedIn = (placed, slotId) => Object.keys(placed).filter(id => placed[id] === slotId);
+
 function slotButton(slot) {
-  // In the order they were put away, so the newest is last.
-  const stored = Object.keys(game.placed).filter(id => game.placed[id] === slot.id).map(find);
+  const spot = scene.slots[slot.id];
+  const stored = storedIn(game.placed, slot.id);
   const element = button('tidy-slot', () => store(slot));
   element.dataset.slot = slot.id;
-  element.style.setProperty('--span', slot.span);
-  element.classList.toggle('marked', Boolean(slot.marked));
   element.classList.toggle('hinted', hinted === slot.id);
-  element.innerHTML = fixture(slot.id);
-  element.append(text('span', slot.name));
-  const shelf = document.createElement('span');
-  shelf.className = 'tidy-stored';
-  shelf.innerHTML = stored.map(icon).join('');
-  element.append(shelf);
+  furnish(element, spot, stored);
+  const name = text('span', slot.name);
+  name.className = spot.label === 'top' ? 'tidy-name top' : 'tidy-name';
+  element.append(name);
   element.setAttribute('aria-label',
-    `${slot.name}: ${stored.length ? stored.map(item => item.name).join(', ') : 'vazio'}`);
+    `${slot.name}: ${stored.length ? stored.map(id => find(id).name).join(', ') : 'vazio'}`);
+  put(element, spot.at, spot.size);
   return element;
+}
+
+// A small still picture of a zone, either as it was found or as it was left.
+function picture(each, placed, mess, label) {
+  const drawing = scenes[each.id];
+  const element = document.createElement('div');
+  element.className = 'tidy-picture';
+  element.setAttribute('role', 'img');
+  element.setAttribute('aria-label', label);
+  element.innerHTML = drawing.background(placed);
+  for (const slot of each.slots) {
+    const holder = document.createElement('span');
+    furnish(holder, drawing.slots[slot.id], storedIn(placed, slot.id));
+    put(holder, drawing.slots[slot.id].at, drawing.slots[slot.id].size);
+    element.append(holder);
+  }
+  mess.forEach(({ id, tilt }, index) => {
+    const thing = document.createElement('span');
+    thing.innerHTML = icon({ id });
+    thing.style.rotate = `${tilt}deg`;
+    put(thing, drawing.items[index], [drawing.itemSize, drawing.itemSize]);
+    element.append(thing);
+  });
+  return element;
+}
+
+// Starts at the zone's heading, then makes sure a short screen still shows the whole picture.
+function showZone() {
+  machine.scrollIntoView();
+  document.querySelector('.tidy-field').scrollIntoView({ block: 'nearest' });
 }
 
 // The whole room as it was found and as it is now.
 function renderCompare() {
   elements.cards.replaceChildren(...zones.map((each, index) => {
     const card = document.createElement('article');
-    const before = document.createElement('div');
-    before.className = 'tidy-before';
-    before.setAttribute('role', 'img');
-    before.setAttribute('aria-label', `${each.name} antes: ${each.items.length} itens espalhados`);
-    before.innerHTML = scatter(each, zoneSeed(room, index))
-      .map(({ id, tilt }) => `<span style="--tilt: ${tilt * 2}deg">${icon({ id })}</span>`).join('');
-    const after = document.createElement('div');
-    after.className = 'tidy-after';
-    after.setAttribute('role', 'img');
-    after.setAttribute('aria-label', `${each.name} depois: tudo guardado`);
-    const { placed } = room.zones[index];
-    after.innerHTML = each.slots.map(slot => `<span style="--span: ${slot.span}">${fixture(slot.id)}<span>${
-      Object.keys(placed).filter(id => placed[id] === slot.id).map(id => icon({ id })).join('')
-    }</span></span>`).join('');
-    card.append(text('h3', each.name), text('small', 'Antes'), text('small', 'Depois'), before, after);
+    card.append(
+      text('h3', each.name), text('small', 'Antes'), text('small', 'Depois'),
+      picture(each, {}, scatter(each, zoneSeed(room, index)), `${each.name} antes: ${each.items.length} itens espalhados`),
+      picture(each, room.zones[index].placed, [], `${each.name} depois: tudo guardado`),
+    );
     return card;
   }));
 }
@@ -118,7 +167,10 @@ function render() {
   elements.note.textContent = zone.note ? `Bilhete: ${zone.note}` : '';
   elements.remaining.textContent = left;
   elements['remaining-label'].textContent = left === 1 ? 'ITEM' : 'ITENS';
+  // The bed changes as layers go on.
+  elements.backdrop.innerHTML = scene.background(game.placed);
   elements.floor.replaceChildren(...spots.map(itemButton));
+  machine.classList.toggle('holding', Boolean(selected));
   elements.slots.replaceChildren(...zone.slots.map(slotButton));
   elements.floor.inert = elements.slots.inert = organized;
   elements.dust.toggleAttribute('hidden', !organized || game.wiped);
@@ -138,6 +190,9 @@ function render() {
 function enter() {
   zone = zones[room.current];
   game = room.zones[room.current];
+  scene = scenes[zone.id];
+  elements.win.style.top = scene.banner ? `${scene.banner / height * 100}%` : '';
+  elements.win.style.bottom = scene.banner ? 'auto' : '';
   spots = scatter(zone, zoneSeed(room));
   selected = hinted = null;
   render();
@@ -211,7 +266,8 @@ elements.hint.addEventListener('click', () => {
   render();
   const element = itemElement(selected);
   element.focus({ preventScroll: true });
-  element.scrollIntoView({ block: 'nearest' });
+  // Show the whole picture, so both the item and its place are in view.
+  document.querySelector('.tidy-field').scrollIntoView({ block: 'nearest' });
   say(`Dica: ${find(selected).name} vai em ${zone.slots.find(slot => slot.id === hinted).name}.`);
 });
 // Swiping and the Limpar button both end here.
@@ -229,7 +285,7 @@ elements.next.addEventListener('click', () => {
   if (advance(room)) enter();
   else newRoom();
   // Start the new zone from the top, so its note is in view.
-  document.querySelector('.tidy-machine').scrollIntoView();
+  showZone();
   elements.floor.querySelector('.tidy-item:not(.placed)').focus({ preventScroll: true });
 });
 elements.restart.addEventListener('click', () => {
@@ -244,3 +300,5 @@ document.addEventListener('keydown', event => {
 room = restore(zones, loadGame('tidy-room'));
 if (room) enter();
 else newRoom();
+// A note pushes the picture down, so resume with the zone at the top.
+if (zone.note) showZone();

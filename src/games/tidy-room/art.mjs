@@ -1,9 +1,11 @@
 // Flat drawings, all on a 24×24 grid. No ids or gradients: an icon can be on the page
 // several times. Whatever matters for sorting is also in the item's name.
 const ink = '#3b2a4f';
-const shape = (d, fill, stroke = ink) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`;
+// Outlines are a darker shade of the fill, softer than plain ink.
+const shade = fill => `#${[1, 3, 5].map(at => Math.round(parseInt(fill.slice(at, at + 2), 16) * 0.55).toString(16).padStart(2, '0')).join('')}`;
+const shape = (d, fill, stroke = shade(fill)) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`;
 const line = (d, stroke = ink, width = 1.1) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
-const circle = (x, y, radius, fill, stroke = ink) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>`;
+const circle = (x, y, radius, fill, stroke = shade(fill)) => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>`;
 
 const white = '#f7f6fb';
 const red = '#e8606a';
@@ -105,47 +107,4 @@ const drawings = {
 
 export function icon({ id }) {
   return `<svg class="tidy-icon" viewBox="0 0 24 24" aria-hidden="true">${drawings[id]}</svg>`;
-}
-
-// Furniture is drawn behind a slot's label and stretched to the slot's size.
-const wood = '#c58b5540';
-const cloth = '#7d9be033';
-const piece = (d, fill = wood) => `<path d="${d}" fill="${fill}" stroke="#a8763f" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
-const detail = d => `<path d="${d}" fill="none" stroke="#a8763f99" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
-
-const drawer = piece('M3 6h94v50H3Z') + detail('M38 14h24');
-const shelf = piece('M1 50h98v8H1Z') + detail('M4 4v46M96 4v46');
-const hanger = detail('M0 6h100M50 6v6M50 12 18 26h64Z');
-
-const furniture = {
-  hamper: piece('M6 8h88l-9 50H15Z') + detail('M10 22h80M13 36h74M32 8l3 50M68 8l-3 50'),
-  bin: piece('M14 14h72l-7 44H21Z') + piece('M8 6h84v8H8Z') + detail('M36 22v28M50 22v28M64 22v28'),
-  crate: piece('M4 10h92v48H4Z') + detail('M4 26h92M4 42h92M14 10v48M86 10v48'),
-  mattress: piece('M2 22c0-6 4-8 10-8h76c6 0 10 2 10 8v24H2Z', cloth) + detail('M2 34h96M10 46v12M90 46v12'),
-  headboard: piece('M6 58V20C20 0 80 0 94 20v38Z'),
-  left: piece('M2 46h96v8H2Z') + detail('M12 54v6M88 54v6'),
-  right: piece('M2 46h96v8H2Z') + detail('M12 54v6M88 54v6'),
-  board: piece('M3 3h94v54H3Z') + detail('M9 9h82v42H9Z'),
-  cup: piece('M22 16h56v36c0 8-56 8-56 0Z'),
-  drawer,
-  hook: detail('M50 2v12c0 10 16 10 16 0') + detail('M30 2h40'),
-  'top-1': shelf,
-  'top-2': shelf,
-  'top-3': shelf,
-  'top-4': shelf,
-  middle: shelf,
-  'bottom-left': shelf,
-  'bottom-right': shelf,
-  'hanger-1': hanger,
-  'hanger-2': hanger,
-  'hanger-3': hanger,
-  'hanger-4': hanger,
-  shelf,
-  'drawer-1': drawer,
-  'drawer-2': drawer,
-  'drawer-3': drawer,
-};
-
-export function fixture(id) {
-  return `<svg class="tidy-fixture" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">${furniture[id]}</svg>`;
 }

@@ -547,66 +547,67 @@ h1 em { color: var(--purple); font-style: normal; }
 .tidy-machine .level { padding-right: 11px; }
 .tidy-machine .level::after { content: none; }
 .tidy-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 6px; background: #ffe89a; color: #3d2f00; font-weight: 700; line-height: 1.4; }
-.tidy-field { display: flex; flex-direction: column; gap: 16px; padding: 14px 8px; }
-.tidy-floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; width: 100%; }
-.tidy-item, .tidy-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 12px; color: var(--text); font-weight: 700; line-height: 1.2; text-align: center; touch-action: manipulation; }
-.tidy-item { min-height: 92px; padding: 6px 2px; border: 2px solid transparent; background: transparent; font-size: .8rem; scroll-margin-block: 80px 260px; }
-.tidy-item svg { width: 48px; height: 48px; transform: rotate(var(--tilt)); touch-action: none; }
-.tidy-item[aria-pressed="true"] { border-color: var(--focus); background: var(--tile); }
+
+/* Each zone is a picture with items and destinations placed over it. */
+.tidy-machine .tidy-field { display: block; position: relative; aspect-ratio: 400 / 456; width: calc(100% + 14px); max-width: 540px; margin-inline: -7px; padding: 0; min-height: 0; align-self: center; justify-self: center; overflow: hidden; scroll-margin-bottom: 64px; user-select: none; -webkit-user-select: none; }
+@media (min-width: 600px) { .tidy-machine .tidy-field { width: 100%; margin-inline: auto; } }
+.tidy-backdrop, .tidy-floor, .tidy-slots { position: absolute; inset: 0; }
+.tidy-floor, .tidy-slots { pointer-events: none; }
+.tidy-field svg:not(.tidy-icon) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tidy-item, .tidy-slot { position: absolute; pointer-events: auto; margin: 0; padding: 0; border: 2px solid transparent; background: none; touch-action: manipulation; }
+/* In a pile, only each item's own circle takes the tap, not its tilted drawing. */
+.tidy-item { z-index: 1; border-radius: 50%; touch-action: none; scroll-margin-block: 80px 70px; }
+.tidy-item svg { width: 100%; height: 100%; rotate: var(--tilt); pointer-events: none; filter: drop-shadow(0 4px 2px #4a250f66); }
+.tidy-item:hover { background: #ffffff55; }
+.tidy-item[aria-pressed="true"] { background: #fff6c9cc; border-color: #fff; }
 .tidy-item.placed { visibility: hidden; }
-.tidy-item.invalid { animation: shake .25s; }
-.tidy-slots { position: sticky; bottom: 56px; z-index: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; width: 100%; padding-block: 8px; background: var(--board-surface); }
-.tidy-slot { grid-column: span var(--span); min-height: 56px; padding: 4px 2px; border: 2px dashed var(--tile-line); background: var(--tile); font-size: .72rem; overflow-wrap: anywhere; }
-.tidy-slot:hover, .tidy-slot.hinted { border-color: var(--focus); }
-.tidy-slot.hinted { border-style: solid; background: var(--control-hover); }
-.tidy-slot.marked::before { content: ""; width: 14px; height: 14px; border: 2px dashed currentColor; border-radius: 50%; }
-.tidy-stored { display: flex; flex-wrap: wrap; justify-content: center; }
-.tidy-stored svg { width: 22px; height: 22px; }
-.tidy-dust { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
-.tidy-field .win { z-index: 2; }
-/* Feedback stays visible below the destinations while the items scroll. */
-.tidy-machine .status { position: sticky; bottom: 0; z-index: 3; height: 56px; margin: 0; padding-block: 6px; display: grid; place-items: center; background: var(--surface); line-height: 1.3; }
-.tidy-machine .controls { margin-top: 8px; }
-/* Furniture sits behind each destination's name and contents. */
-.tidy-slot { position: relative; justify-content: flex-start; border-color: transparent; }
-.tidy-slot > span { position: relative; }
-.tidy-fixture { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tidy-stored:empty { display: none; }
-.tidy-slot.marked::before { position: relative; }
-.tidy-slot:hover, .tidy-slot.hinted, .tidy-slot.over { border-color: var(--focus); }
-.tidy-slot.over { border-style: solid; background: var(--control-hover); }
-.tidy-item { user-select: none; -webkit-user-select: none; }
 .tidy-item.dragging { opacity: .3; }
+.tidy-item.invalid { animation: shake .25s; }
+.tidy-slot { border-radius: 10px; color: #5b3417; }
+.tidy-stored, .tidy-picture > span > span { position: absolute; pointer-events: none; }
+.tidy-stored svg, .tidy-picture .tidy-icon { width: 100%; height: 100%; }
+.tidy-name { position: absolute; z-index: 1; left: 50%; bottom: 0; translate: -50% 0; padding: 0 6px; border: 1px solid #c79a6a; border-radius: 999px; background: #fff8ea; font-size: .62rem; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+.tidy-name.top { top: -1px; bottom: auto; }
+/* With something in hand, every destination shows itself, without giving the answer away. */
+.tidy-machine.holding .tidy-slot { border: 2px dashed #ffffffd9; }
+.tidy-machine .tidy-slot:is(:hover, .hinted, .over, :focus-visible) { border: 2px solid #fff; box-shadow: 0 0 0 3px #ffb300, 0 0 12px #ffd45c; }
 .tidy-ghost { position: fixed; z-index: 10; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .tidy-ghost svg { position: absolute; width: 60px; height: 60px; margin: -44px 0 0 -30px; filter: drop-shadow(0 6px 4px #0006); }
-:root[data-theme="dark"] :is(.tidy-icon) { filter: drop-shadow(0 0 1px #fffc); }
-/* A tidy zone has no loose items left, so the dust fits on a small screen. */
+:root[data-theme="dark"] :is(.tidy-backdrop, .tidy-field .tidy-slot, .tidy-picture) { filter: brightness(.8) saturate(.9); }
+/* A tidy zone has no loose items left. */
 .tidy-machine.organized .tidy-floor { display: none; }
-.tidy-machine.organized .tidy-slots { position: static; }
+.tidy-dust { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; }
+/* The room is the reward, so it stays in view behind a small banner. */
+.tidy-field .win { z-index: 3; inset: auto 10px 10px; gap: 6px; padding: 8px; border-radius: 14px; }
+.tidy-field .win strong { font-size: 1.3rem; }
+/* Feedback stays visible while the page scrolls. */
+.tidy-machine .status { position: sticky; bottom: 0; z-index: 4; height: 56px; margin: 0; padding-block: 6px; display: grid; place-items: center; background: var(--surface); line-height: 1.3; }
+.tidy-machine .controls { margin-top: 8px; }
+
 .tidy-compare { margin-top: 18px; }
 .tidy-compare h2 { text-align: center; margin: 0 0 10px; }
 .tidy-compare article { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-bottom: 14px; }
 .tidy-compare h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
 .tidy-compare small { color: var(--muted); font-weight: 700; }
-.tidy-before, .tidy-after { min-width: 0; padding: 6px; border: 1px solid var(--board-line); border-radius: 10px; background: var(--board-surface); }
-.tidy-before { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; filter: sepia(.35); }
-.tidy-before svg { width: 24px; height: 24px; transform: rotate(var(--tilt)); }
-.tidy-after { display: grid; grid-template-columns: repeat(12, 1fr); align-content: center; gap: 3px; }
-.tidy-after > span { grid-column: span var(--span); position: relative; min-height: 34px; display: grid; place-items: center; }
-.tidy-after > span > span { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
-.tidy-after .tidy-icon { width: 16px; height: 16px; }
+.tidy-picture { position: relative; min-width: 0; aspect-ratio: 400 / 456; border-radius: 10px; overflow: hidden; }
+.tidy-picture > svg, .tidy-picture > span, .tidy-picture > span > svg { position: absolute; }
+.tidy-picture > svg { inset: 0; width: 100%; height: 100%; }
+.tidy-picture > span > svg { inset: 0; width: 100%; height: 100%; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .tidy-slot.just-placed .tidy-stored svg:last-child { animation: tidy-pop .35s ease-out; }
-  .tidy-slot.just-placed::after { content: "✦"; position: absolute; top: -4px; right: 2px; color: #f2b01e; font-size: 1.1rem; animation: tidy-sparkle .7s ease-out forwards; }
+  .tidy-slot.just-placed .tidy-stored:last-of-type { animation: tidy-pop .35s ease-out; }
+  .tidy-slot.just-placed::after { content: "✦"; position: absolute; top: -4px; right: 2px; color: #f2b01e; font-size: 1.3rem; animation: tidy-sparkle .7s ease-out forwards; }
   .tidy-field .win { animation: tidy-fade .5s ease-out; }
-  .tidy-item, .tidy-slot { transition: background-color .15s ease; }
 }
-@keyframes tidy-pop { from { transform: scale(2.2); } }
-@keyframes tidy-sparkle { from { transform: scale(.3); } 60% { opacity: 1; } to { opacity: 0; transform: scale(1.4) rotate(60deg); } }
+@keyframes tidy-pop { from { scale: 1.8; } }
+@keyframes tidy-sparkle { from { scale: .3; } 60% { opacity: 1; } to { opacity: 0; scale: 1.4; rotate: 60deg; } }
 @keyframes tidy-fade { from { opacity: 0; } }
-/* Short screens have no room to pin the destinations, only the feedback. */
-@media (max-height: 600px) { .tidy-slots { position: static; } }
 @media (prefers-reduced-motion: reduce) { .tidy-item.invalid { animation: none; } }
+/* On phones the title gives up its space to the room. */
+@media (max-width: 600px) {
+  main:has(.tidy-machine) { margin-top: 10px; }
+  #game:has(.tidy-machine) .intro { margin-bottom: 10px; }
+  #game:has(.tidy-machine) h1 { font-size: 1.7rem; margin: 0; letter-spacing: -.04em; }
+  #game:has(.tidy-machine) .intro p { display: none; }
+}
 .tidy-art svg { width: 58px; height: 58px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.tidy-field { user-select: none; -webkit-user-select: none; }
-@media (min-width: 600px) { .tidy-stored svg { width: 34px; height: 34px; } }

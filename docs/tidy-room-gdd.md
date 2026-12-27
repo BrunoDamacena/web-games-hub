@@ -1,6 +1,6 @@
 # Quarto em Ordem: Game Design Document
 
-*Working title. Draft 3, 2026-12-23.*
+*Working title. Draft 4, 2026-12-23.*
 
 ## 1. Overview
 
@@ -116,7 +116,7 @@ The item returns to where it was and the status line explains why in one sentenc
 Screen layout, top to bottom:
 
 1. Title and a progress indicator (zones done, items left).
-2. The play area, showing one zone at a time.
+2. The play area, showing one zone at a time as a picture.
 3. A status line for feedback, announced to screen readers.
 4. Buttons: **Dica**, **Limpar** (when available), **Recomeçar** (asks for confirmation).
 
@@ -124,14 +124,16 @@ A row of labels above the play area shows which zones are finished. The before a
 
 ## 6. Art, motion and sound
 
-- Flat front view, like a dollhouse, drawn as inline SVG.
+- Each zone is one illustrated picture, drawn as inline SVG, with loose items lying in it and destinations that are pieces of furniture.
+- The floor and bed are seen from a corner of the room. The desk, bookshelf and wardrobe are close-ups seen head on, so that "left" and "top" in the notes are literal and every destination stays large enough to tap.
+- Items have no labels. Picking one up shows its name, and every destination lights up.
 - Warm, soft colors that work in both the light and dark themes. Posters and stickers give the room a teenage look without being childish.
 - Items are built from a small set of reusable shapes, varied by color, size and pattern.
 - Nothing relies on color alone. Sock pairs differ by pattern, school books have a label, and T-shirts have a print with a number of dots from 1 (lightest) to 4 (darkest).
 - Short snap, bounce and sparkle animations, turned off when the player prefers reduced motion.
 - No sound in version 1.
 
-Art is the main cost: roughly 60 items plus 5 zone backgrounds.
+Art is the main cost: 60 items plus 5 zone pictures. Stickers and posters appear only where a picture has wall to spare.
 
 ## 7. Technical design
 
@@ -143,7 +145,10 @@ src/games/tidy-room/
   game.mjs    rendering and input
   rules.mjs   pure functions: can place, place, zone and room completion, hint
   room.mjs    data: zones, items, slots
-  art.mjs     SVG drawings
+  art.mjs     item drawings
+  draw.mjs    scene drawing helpers
+  scene.mjs   floor and bed pictures, layout of every zone
+  closeups.mjs  desk, bookshelf and wardrobe pictures
   drag.mjs    drag and drop
   dust.mjs    swipe to wipe
 tests/tidy-room.test.mjs

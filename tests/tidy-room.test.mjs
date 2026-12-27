@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fixture, icon } from '../src/games/tidy-room/art.mjs';
+import { icon } from '../src/games/tidy-room/art.mjs';
+import { height, scenes, width } from '../src/games/tidy-room/scene.mjs';
 import { bed, bookshelf, desk, floor, wardrobe, zones } from '../src/games/tidy-room/room.mjs';
 import {
   advance, brush, canPlace, createRoom, hint, isOrganized, place, problem, remaining, restore, scatter, wipe, zoneSeed,
@@ -139,10 +140,9 @@ test('the scatter depends only on the seed and keeps every item', () => {
   assert.deepEqual(scatter(floor, 42).map(spot => spot.id).sort(), floor.items.map(item => item.id).sort());
 });
 
-test('every item and destination has a drawing', () => {
+test('every item has a drawing', () => {
   for (const zone of zones) {
     for (const item of zone.items) assert.doesNotMatch(icon(item), /undefined/, item.id);
-    for (const slot of zone.slots) assert.doesNotMatch(fixture(slot.id), /undefined/, slot.id);
   }
 });
 
@@ -156,4 +156,35 @@ test('swiping cleans a growing share of the area, counted once', () => {
     for (let x = 0; x <= 240; x += 40) cleared = brush(covered, 240, 240, x, y, 34);
   }
   assert.equal(cleared, 1);
+});
+
+test('every zone has a picture with room for everything', () => {
+  const apart = ([x, y, w, h], [ox, oy, ow, oh]) => Math.abs(x - ox) >= (w + ow) / 2 || Math.abs(y - oy) >= (h + oh) / 2;
+  for (const zone of zones) {
+    const scene = scenes[zone.id];
+    assert.equal(scene.items.length, zone.items.length, zone.id);
+    assert.deepEqual(Object.keys(scene.slots).sort(), zone.slots.map(slot => slot.id).sort());
+    const items = scene.items.map(([x, y]) => [x, y, scene.itemSize, scene.itemSize]);
+    const slots = zone.slots.map(slot => [...scene.slots[slot.id].at, ...scene.slots[slot.id].size]);
+    for (const [index, [x, y, w, h]] of [...items, ...slots].entries()) {
+      assert.ok(x - w / 2 >= 0 && x + w / 2 <= width && y - h / 2 >= 0 && y + h / 2 <= height, `${zone.id} ${index} leaves the picture`);
+    }
+    for (const [index, slot] of slots.entries()) {
+      // Wide enough to tap on a phone, and clear of everything else.
+      assert.ok(slot[2] >= 53 && slot[3] >= 53, `${zone.id} slot ${index} is small`);
+      for (const other of slots.slice(index + 1)) assert.ok(apart(slot, other), `${zone.id} slots overlap at ${index}`);
+      // A loose item may sit over a slot's edge, but never over its middle.
+      for (const item of items) assert.ok(Math.abs(item[0] - slot[0]) >= item[2] / 2 || Math.abs(item[1] - slot[1]) >= item[3] / 2, `${zone.id} item covers slot ${index}`);
+    }
+    // Items may pile up as long as each centre stays tappable.
+    for (const [index, [x, y]] of items.entries()) {
+      for (const [ox, oy] of items.slice(index + 1)) assert.ok(Math.abs(x - ox) >= 34 || Math.abs(y - oy) >= 34, `${zone.id} items hide each other at ${index}`);
+    }
+    // Every item that can be stored has a place to be drawn, except the bed covers.
+    for (const slot of zone.slots) {
+      const most = zone.items.filter(item => slot.accepts.includes(item.kind) && item.kind !== 'cover').length;
+      const needed = slot.rank ? 1 : slot.pair ? 2 : most;
+      assert.ok(scene.slots[slot.id].stored.length >= needed, `${zone.id} ${slot.id} cannot show its contents`);
+    }
+  }
 });

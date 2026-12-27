@@ -69,7 +69,7 @@ export const desk = {
   name: 'Escrivaninha',
   done: 'Escrivaninha em ordem!',
   slots: [
-    slot('left', 'Canto esquerdo', ['lamp'], 4, { marked: true }),
+    slot('left', 'Canto esquerdo', ['lamp'], 4),
     slot('board', 'Mural', ['photo'], 4),
     slot('right', 'Canto direito', [], 4),
     slot('cup', 'Porta-lápis', ['pen'], 4),
