@@ -38,6 +38,11 @@ const pages = [
     description: 'Equilibre fogo e gelo em cada linha e coluna, sem três iguais seguidos.',
   },
   {
+    directory: 'games/burst-pipes',
+    title: 'Canos Estourados · Central de Jogos',
+    description: 'Encaixe peças de cano e feche todos os vazamentos antes que o monte acabe.',
+  },
+  {
     directory: 'games/tidy-room',
     title: 'Quarto em Ordem · Central de Jogos',
     description: 'Arrume um quarto bagunçado no seu ritmo na Central de Jogos.',
